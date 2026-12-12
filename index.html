@@ -68,16 +68,27 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 .actions .primary {flex:1;min-height:50px} .edit {background:#edf1ed;color:#284838}
 .more {padding:8px;background:#f1f4ef} #preview {cursor:crosshair}
 #unplaced:not(:empty) {margin-top:12px} #unplaced small {width:100%}
+#connected:empty{display:none} #mapTools {margin-bottom:12px} #pinTools {padding:12px;background:#f0f4ef}
+#pinTools button {margin:4px 0} #map .plan {margin:0;overflow:hidden;border-radius:8px}
+#map .plan img {transform-origin:0 0;pointer-events:none}
+#map .pin {font-size:11px;min-height:24px;min-width:24px;line-height:1.15;padding:3px 5px;max-width:45%;border-width:1px}
+#preview {cursor:default} #members article {display:flex} #lock[aria-pressed="false"] {background:#84551c}
 </style>
 </head>
 <body>
-<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
-<nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="settingsTab">設定</button><button id="historyTab">履歴</button></nav></header>
+<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p id="connected" role="status"></p><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
+<nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="teamTab">スタッフ</button><button id="settingsTab">設定</button><button id="historyTab">履歴</button></nav></header>
 <main inert>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2>在庫を検索</h2>
 <label>商品名<input type="search" id="query" placeholder="商品名の一部を入力"></label>
-<h3>棚の見取り図</h3><div id="map"></div><div id="unplaced" class="actions"></div>
+<h3>棚の見取り図</h3><div id="mapTools" hidden>
+<label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
+<button id="lock" aria-pressed="true">🔒 配置ロック中</button>
+<div id="pinTools" hidden><label>配置したい棚<select id="pinShelf"></select></label>
+<p>棚を選んで図面をタップし、位置を確認してください。</p>
+<button id="ocr">画像内の文字から棚を自動配置</button>
+<button id="commitPins">配置を保存してロック</button><button id="cancelPins" class="edit">取り消してロック</button></div></div><div id="map"></div><div id="unplaced" class="actions"></div>
 <div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
 <h3 id="count">検索結果</h3><div id="results"></div>
 <button id="export">在庫データをCSVで保存</button></section>
@@ -89,13 +100,12 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
 <label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2>倉庫の設定</h2><form id="settings">
-<label>スタッフ名簿<textarea id="staff" rows="4" required aria-describedby="staffHelp"></textarea></label><p id="staffHelp">1行に1人の名前を入力してください。</p>
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
-<div id="placement" hidden><label>配置する棚<select id="pinShelf"></select></label><p>棚を選び、画像上の位置をタップしてください。</p>
-<div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
+<div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
 <h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
 <h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
 <h3>目印の名前</h3><div id="marks"></div><button>設定を保存</button></form></section>
+<section id="teamPage" hidden><h2>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
 <section id="historyPage" hidden><h2>操作履歴</h2><p>最新50件</p><div id="history"></div></section><p id="notice" role="status"></p></main>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
      SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
@@ -251,6 +261,12 @@ function accept(data) {
       el("history").append(item);
     }
     if (!data.history.length) el("history").textContent = "まだ操作履歴はありません。";
+    drawTeam();
+    // 他端末が配置・画像・棚を変えたら、古い下書きでの上書きを防ぎます。
+    if (layout && layout.base!==layoutKey()) {
+      layout=null;
+      notice("共有された配置を読み込み、再ロックしました。");
+    }
     revision = data.revision;
     render();
     if (!draft && !el("settingsPage").hidden) editSettings();
@@ -265,7 +281,13 @@ async function refresh() {
   try {
     const data = await request();
     if (current !== generation) return;
+    const first = !state;
     accept(data);
+    if (first) {
+      const message="✅ 倉庫（"+secret+"）に接続しました！";
+      el("connected").textContent=message;
+      notice(message);
+    }
     subscribe(data.topic);
     status(live ? "同期済み" : "定期同期中");
   } catch (error) {
@@ -279,7 +301,9 @@ async function refresh() {
 function join(event) {
   event?.preventDefault();
   if (saving) return;
+  if (!leavePlacement()) return;
   generation++;
+  el("connected").textContent="";
   if (channel) client.removeChannel(channel).catch(() => {});
   channel = connectedTopic = state = draft = null;
   reading = live = false;
@@ -292,7 +316,9 @@ function join(event) {
   el("upload").value="";
   el("preview").replaceChildren();
   el("placement").hidden=true;
-  el("staff").value="";
+  el("members").replaceChildren();
+  el("staffName").value="";
+  el("area").selectedIndex=0;
   el("unplaced").replaceChildren();
   el("operator").replaceChildren(new Option("担当者を選択",""));
   el("history").replaceChildren();
@@ -310,14 +336,18 @@ setInterval(refresh,5000);
 
 // サーバーが受理するまでは画面上の数量を変更しません。書込みを自動再送すると
 // 電波切断直前に成功した出庫を二重計上するので、失敗時は読み直すだけにします。
-async function save(next, detail, success) {
+function requireOperator() {
+  if (el("operator").value) return true;
+  alert("操作する担当者を上部の名簿から選んでください。");
+  el("operator").scrollIntoView({block:"center"});
+  el("operator").focus({preventScroll:true});
+  return false;
+}
+async function save(next, detail, success, initialRegistration=false) {
   if (saving || main.inert) return;
-  const actor = el("operator").value.trim();
-  if (!actor) {
-    notice("更新する前に名簿から担当者を選んでください。");
-    el("operator").focus();
-    return;
-  }
+  // 初回のスタッフ追加だけは、担当者がまだ決まっていないため管理者名で記録できます。
+  if (!initialRegistration && !requireOperator()) return;
+  const actor=el("operator").value || "管理者";
   saving = true;
   main.inert = true;
   el("join").querySelector("button").disabled = true;
@@ -337,14 +367,15 @@ async function save(next, detail, success) {
   }
 }
 function tab(name) {
-  for (const id of ["search","add","settings","history"]) {
+  if (name!=="search" && !leavePlacement()) return;
+  for (const id of ["search","add","team","settings","history"]) {
     el(id+"Page").hidden = id !== name;
     el(id+"Tab").setAttribute("aria-pressed",String(id === name));
   }
   notice("");
   if (name === "settings" && state && !draft) editSettings();
 }
-for (const id of ["search","add","settings","history"]) el(id+"Tab").onclick = () => tab(id);
+for (const id of ["search","add","team","settings","history"]) el(id+"Tab").onclick = () => tab(id);
 
 // 保存用IDと表示名を分けることで、棚を改名しても既存在庫の位置を維持します。
 function labelOf(group,id) { return state[group].find(item => item.id === id).name; }
@@ -383,20 +414,51 @@ function render() {
   unplaced.replaceChildren();
   map.classList.toggle("photo",Boolean(state.image));
   const surface = state.image ? imageSurface(map,state.image) : map;
+  el("mapTools").hidden=!state.image;
+  el("pinTools").hidden=!layout;
+  el("lock").textContent=layout ? "🔓 配置編集中" : "🔒 配置ロック中";
+  el("lock").setAttribute("aria-pressed",String(!layout));
+  const [scale,col,rowIndex]=el("area").value.split(",").map(Number);
+  if (state.image) {
+    // 画像と枠の縦横比は同じです。画像だけ拡大して選択区画の左上を枠の原点に合わせます。
+    surface.firstElementChild.style.transform="translate("+(-col*100)+"%,"+(-rowIndex*100)+"%) scale("+scale+")";
+    if (layout) {
+      choices("pinShelf","shelves");
+      surface.onclick=event => {
+        if (!layout || saving || ocrBusy) return;
+        const box=surface.getBoundingClientRect();
+        const percent=(offset,size,section)=>Math.max(0,Math.min(100,Math.round((section+offset/size)*10000/scale)/100));
+        layout.pins[el("pinShelf").value]={x:percent(event.clientX-box.left,box.width,col),y:percent(event.clientY-box.top,box.height,rowIndex)};
+        render();
+      };
+    }
+  }
+  el("ocr").disabled=ocrBusy;
+  el("commitPins").disabled=ocrBusy;
   if (!state.image) map.append(node("div",state.marks[0],"landmark"));
   state.shelves.forEach((shelf,index) => {
     const found = matching.filter(row => row.shelf===shelf.id && (query || row.qty>0));
-    const point = state.pins[shelf.id];
+    const point = (layout ? layout.pins : state.pins)[shelf.id];
     const pinned = state.image && point;
     const button=node("button",shelf.name,pinned ? "pin" : "shelf");
     button.classList.toggle("hit",Boolean(query && found.length));
     button.classList.toggle("occupied",Boolean(!query && found.length && !pinned));
     button.classList.toggle("selected",view==="shelf" && shelf.id===shelfId);
-    button.onclick=() => switchView("shelf",shelf.id);
+    button.onclick=event => {
+      if (!layout) return switchView("shelf",shelf.id);
+      if (!pinned) el("pinShelf").value=shelf.id;
+      // 配置モードでは図面上のタップを親要素に渡し、選択した棚を置きます。
+    };
     if (!state.image) {
       for (const level of state.levels) if (found.some(row => row.level===level.id)) button.append(node("small","（"+level.name+"）"));
     }
-    if (pinned) placePin(button,point);
+    if (pinned) {
+      const x=point.x*scale-col*100, y=point.y*scale-rowIndex*100;
+      if (x<0 || x>100 || y<0 || y>100) return;
+      // 枠の端でもボタンを押せるよう、ラベルの中心だけを少し内側に寄せます。
+      button.style.left="clamp(12px,"+x+"%,calc(100% - 12px))";
+      button.style.top="clamp(12px,"+y+"%,calc(100% - 12px))";
+    }
     // 未配置の棚にも到達できるよう、画像の下にその棚のボタンを置きます。
     if (state.image && !pinned) {
       if (!unplaced.childElementCount) unplaced.append(node("small","ピン未配置の棚"));
@@ -468,6 +530,7 @@ el("entry").onsubmit = event => {
   save(next,detail,() => {el("entry").reset(); notice("在庫を登録しました。");});
 };
 function adjust(row,mode) {
+  if (!requireOperator()) return;
   // 削除だけは確認を挟みます。数量0は商品・保管位置を維持した有効な在庫行です。
   const next = structuredClone(state);
   const index = next.rows.findIndex(item => same(item,row));
@@ -517,35 +580,12 @@ function imageSurface(parent,src) {
   parent.append(surface);
   return surface;
 }
-function placePin(button,point) {
-  button.style.left=point.x+"%";
-  button.style.top=point.y+"%";
-}
+// 設定タブでは画像の登録と確認だけ行います。位置の編集は検索画面のロック解除時だけです。
 function drawPlacement() {
-  const config=draft.values;
-  el("placement").hidden=!config.image;
+  el("placement").hidden=!draft.values.image;
   el("preview").replaceChildren();
-  if (!config.image) return;
-  const select=el("pinShelf"), previous=select.value;
-  select.replaceChildren(...config.shelves.map(shelf => new Option(shelf.name || "名前未入力",shelf.id)));
-  if (config.shelves.some(shelf => shelf.id===previous)) select.value=previous;
-  const surface=imageSurface(el("preview"),config.image);
-  for (const shelf of config.shelves) {
-    if (!config.pins[shelf.id]) continue;
-    const pin=node("span",shelf.name,"pin");
-    placePin(pin,config.pins[shelf.id]);
-    surface.append(pin);
-  }
-  // 指先の画面座標から画像左上を引き、幅・高さで割って百分率として保存します。
-  surface.onclick=event => {
-    const rect=surface.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const percent=(offset,size) => Math.max(0,Math.min(100,Math.round(offset/size*10000)/100));
-    config.pins[select.value]={x:percent(event.clientX-rect.left,rect.width),y:percent(event.clientY-rect.top,rect.height)};
-    drawPlacement();
-  };
+  if (draft.values.image) imageSurface(el("preview"),draft.values.image);
 }
-el("staff").oninput=() => { draft.values.staff=el("staff").value.split("\n"); };
 el("removeImage").onclick=() => {
   imageJob++;
   encoding=false;
@@ -581,7 +621,7 @@ el("upload").onchange=async () => {
     // 別の図面に古い座標を重ねて誤案内しないよう、新しい画像では再配置します。
     draft.values.pins={};
     drawPlacement();
-    notice("画像を読み込みました。棚ピンを配置して設定を保存してください。");
+    notice("画像を読み込みました。設定を保存すると、検索画面で棚ピンを配置できます。");
   } catch (error) {
     if (job===imageJob) notice("画像を読み込めません。 "+error.message);
   } finally {
@@ -590,14 +630,14 @@ el("upload").onchange=async () => {
   }
 };
 function configuration() {
-  return {shelves:state.shelves,levels:state.levels,marks:state.marks,staff:state.staff,image:state.image,pins:state.pins};
+  return {shelves:state.shelves,levels:state.levels,marks:state.marks,image:state.image,pins:state.pins};
 }
 function editSettings() {
   draft = {base:JSON.stringify(configuration()), values:structuredClone(configuration())};
   drawSettings();
 }
 function drawSettings() {
-  el("staff").value=draft.values.staff.join("\n");
+
   drawPlacement();
   for (const group of ["shelves","levels"]) {
     const box = el(group);
@@ -667,15 +707,12 @@ el("settings").onsubmit = event => {
     const names = values[group].map(item => item.name);
     if (names.includes("") || new Set(names).size !== names.length) return notice("空欄と同じリスト内の重複名を確認してください。");
   }
-  values.staff=values.staff.map(name => name.trim()).filter(Boolean);
-  if (!values.staff.length || new Set(values.staff).size!==values.staff.length || values.staff.some(name => name.length>60))
-    return notice("名簿には重複しない60文字以内の名前を1人以上登録してください。");
   values.marks = values.marks.map(name => name.trim());
   if (values.marks.includes("")) return notice("目印の名前を入力してください。");
   // 最新の在庫行を引き継ぎ、設定だけを差し替えます。
   // 変更前後の名前と並びを残し、元の配置を履歴から確認できるようにします。
   const changes = [];
-  for (const [group,title] of [["shelves","棚"],["levels","段"],["marks","目印"],["staff","名簿"]]) {
+  for (const [group,title] of [["shelves","棚"],["levels","段"],["marks","目印"]]) {
     if (JSON.stringify(state[group])===JSON.stringify(values[group])) continue;
     const names = list => list.map(item => item.name ?? item).join("、");
     changes.push(title+"："+names(state[group])+" → "+names(values[group]));
@@ -712,6 +749,139 @@ function exportStock() {
 }
 el("export").onclick = exportStock;
 
+// ロックが標準状態です。編集中のみ座標の複製を持ち、保存前は他端末に通知しません。
+let layout=null, ocrBusy=false;
+function layoutKey() { return JSON.stringify([state.image,state.shelves,state.pins]); }
+function leavePlacement() {
+  if (layout && JSON.stringify(layout.pins)!==JSON.stringify(state.pins) && !confirm("未保存の配置を取り消してロックしますか？")) return false;
+  layout=null;
+  return true;
+}
+el("lock").onclick=() => {
+  if (layout) { if (leavePlacement()) render(); return; }
+  if (!requireOperator()) return;
+  layout={base:layoutKey(),pins:structuredClone(state.pins)};
+  render();
+};
+el("cancelPins").onclick=() => { if (leavePlacement()) render(); };
+el("commitPins").onclick=() => {
+  if (!layout || ocrBusy) return;
+  const pins=layout.pins;
+  if (JSON.stringify(pins)===JSON.stringify(state.pins)) { layout=null; render(); return notice("配置をロックしました。"); }
+  const changed=state.shelves.filter(s=>JSON.stringify(pins[s.id])!==JSON.stringify(state.pins[s.id]));
+  const detail=changed.map(s=>s.name+"（"+pins[s.id].x+"%, "+pins[s.id].y+"%）").join("、");
+  save({...state,pins},"棚ピン配置："+detail,()=>{layout=null;render();notice("配置を保存してロックしました。");});
+};
+// 区画番号は上から行、左から列で数えます。保存座標は表示倍率によらず常に全体の百分率です。
+for (const n of [2,4]) {
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
+    const label=n===2 ? ["左上","右上","左下","右下"][y*n+x] : (y+1)+"行 "+(x+1)+"列";
+    el("area").add(new Option(n*n+"分割："+label,[n,x,y].join(",")));
+  }
+}
+el("area").onchange=render;
+
+// 名簿は1件ずつ更新し、同名登録や最後の1人の削除を防ぎます。過去の履歴には当時の名前が残ります。
+function drawTeam() {
+  el("members").replaceChildren();
+  for (const name of state.staff) {
+    const line=node("article",""), button=node("button","削除","minor");
+    button.disabled=state.staff.length===1;
+    button.onclick=()=>{
+      if (!requireOperator() || !confirm(name+"を名簿から削除しますか？")) return;
+      save({...state,staff:state.staff.filter(member=>member!==name)},"スタッフ削除："+name,()=>notice("スタッフを削除しました。"));
+    };
+    line.append(node("span",name),button);
+    el("members").append(line);
+  }
+}
+el("addStaff").onsubmit=event=>{
+  event.preventDefault();
+  const name=el("staffName").value.trim();
+  if (!name || state.staff.includes(name)) return notice("重複しないスタッフ名を入力してください。");
+  save({...state,staff:[...state.staff,name],staffInitialized:true},"スタッフ追加："+name,()=>{
+    el("staffName").value="";notice("スタッフを追加しました。");
+  },!state.staffInitialized && state.staff.every(n=>["管理者","スタッフA","スタッフB"].includes(n)));
+};
+// OCR本体は使うときだけCDNから読み込みます。読み込み失敗時は次回もう一度試せます。
+function loadOCR() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>{script.remove();reject(Error("OCRの読み込みがタイムアウトしました。"));},20000);
+    script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    script.onload=()=>{clearTimeout(timer);resolve(window.Tesseract);};
+    script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error("OCRを取得できません。通信状態を確認してください。"));};
+    document.head.append(script);
+  });
+}
+// 英字の大小・全半角・空白・ハイフンの形をそろえ、単語の途中で A-1 が A-10 に一致するのを防ぎます。
+const rackText=text=>normalize(text).replace(/[‐‑–—−]/g,"-").replace(/\s+/g,"");
+function detectPins(lines,shelves,width,height) {
+  const candidates=new Map(shelves.map(s=>[s.id,[]]));
+  for (const line of lines) {
+    const words=line.words || [];
+    for (let start=0;start<words.length;start++) {
+      let combined="", best=null;
+      for (let end=start;end<words.length;end++) {
+        combined+=rackText(words[end].text);
+        if (!combined) continue;
+        const possible=shelves.filter(s=>rackText(s.name).startsWith(combined));
+        if (!possible.length) break;
+        const exact=possible.filter(s=>rackText(s.name)===combined);
+        if (exact.length===1) best={shelf:exact[0],end};
+      }
+      if (!best) continue;
+      // RACK B-1 のように複数語なら外接矩形をまとめ、その中心を棚の候補点にします。
+      const span=words.slice(start,best.end+1);
+      if (span.every(w=>w.confidence>=55 && w.bbox)) {
+        const left=Math.min(...span.map(w=>w.bbox.x0)),right=Math.max(...span.map(w=>w.bbox.x1));
+        const top=Math.min(...span.map(w=>w.bbox.y0)),bottom=Math.max(...span.map(w=>w.bbox.y1));
+        candidates.get(best.shelf.id).push({x:Math.round((left+right)*5000/width)/100,y:Math.round((top+bottom)*5000/height)/100});
+      }
+      start=best.end;
+    }
+  }
+  // 同名が図面に複数回ある場合は当て推量で置かず、手動配置に任せます。
+  return Object.fromEntries([...candidates].filter(([,points])=>points.length===1).map(([id,points])=>[id,points[0]]));
+}
+el("ocr").onclick=async()=>{
+  if (!layout || ocrBusy || !requireOperator()) return;
+  const target=layout, picture=state.image, shelves=structuredClone(state.shelves);
+  let worker,timer,expired=false;
+  ocrBusy=true;
+  render();
+  notice("OCRを準備しています。初回は言語データを読み込みます。");
+  // 遅い通信や倉庫切替の後で古い候補を適用しないよう、編集開始時の下書きを照合します。
+  async function recognize() {
+    const api=await loadOCR();
+    const langs=shelves.some(s=>/[^\x00-\x7F]/.test(s.name.normalize("NFKC"))) ? ["eng","jpn"] : "eng";
+    worker=await api.createWorker(langs,1,{logger:m=>{
+      if (!expired && target===layout && m.status==="recognizing text") notice("文字を認識中… "+Math.round(m.progress*100)+"%");
+    }});
+    if (expired || target!==layout) {await worker.terminate();worker=null;return;}
+    await worker.setParameters({tessedit_pageseg_mode:api.PSM.SPARSE_TEXT});
+    const img=new Image();
+    img.src=picture;
+    await img.decode();
+    const {data}=await worker.recognize(picture);
+    if (target!==layout || expired) return;
+    const pins=detectPins(data.lines || [],shelves,img.naturalWidth,img.naturalHeight);
+    Object.assign(target.pins,pins);
+    notice(Object.keys(pins).length+"棚の候補を配置しました。位置を確認し、必要ならタップで修正してください。");
+  }
+  try {
+    await Promise.race([recognize(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("認識がタイムアウトしました。")),120000);})]);
+  } catch(error) {
+    if (target===layout) notice("自動配置できません。"+error.message+" 手動で配置できます。");
+  } finally {
+    expired=true;
+    clearTimeout(timer);
+    if (worker) worker.terminate().catch(()=>{});
+    ocrBusy=false;
+    if (state) render();
+  }
+};
 // 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
 join();
 </script>
