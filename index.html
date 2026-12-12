@@ -143,6 +143,19 @@ button:not(:disabled):hover,summary:hover {filter:brightness(.97)}
   .brand-row,h1 {gap:6px}.switcher summary {padding:8px 6px;font-size:12px}
   .status-row {gap:8px}.filters button {min-width:0}#map:not(.photo) {gap:6px;padding:9px}
 }
+/* 既存テーマの変数を使い、小さい画面では指標カードを1行ずつ表示します。 */
+nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metrics>div {display:grid;align-content:start;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.metrics strong {font-size:32px;line-height:1.4;font-variant-numeric:tabular-nums}
+.metrics span,.staff-report {font-size:14px}.metrics small,.scope,.report-row small {color:var(--muted);font-size:13px}
+#ranking {padding-left:24px} #ranking li {padding:6px;overflow-wrap:anywhere}
+.report-head,.report-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.report-row {padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.report-row small {display:block}
+.staff-report {border-collapse:collapse;width:100%;table-layout:fixed}.staff-report :is(th,td) {padding:8px 3px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.staff-report :first-child:is(th,td) {text-align:left}
+#cashDialog {width:min(92vw,640px);max-height:85vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--paper)}
+#cashDialog::backdrop {background:#0f172a88} #cashDialog label {margin-top:16px} #cashDialog h2 {margin:0}
+@media(max-width:520px){.metrics {grid-template-columns:1fr}.metrics>div {grid-template-columns:1fr auto;align-items:center;padding:8px 12px}.metrics strong {grid-column:2;grid-row:1 / 3;font-size:26px}}
 </style>
 </head>
 <body>
@@ -153,7 +166,7 @@ button:not(:disabled):hover,summary:hover {filter:brightness(.97)}
 <details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
 <div class="status-row"><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
-<div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true">🔍</span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true">📦</span>在庫登録</button><button id="teamTab"><span aria-hidden="true">👥</span>スタッフ</button><button id="settingsTab"><span aria-hidden="true">⚙️</span>設定</button><button id="historyTab"><span aria-hidden="true">🕒</span>履歴</button></nav></div></header>
+<div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true">🔍</span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true">📦</span>在庫登録</button><button id="teamTab"><span aria-hidden="true">👥</span>スタッフ</button><button id="settingsTab"><span aria-hidden="true">⚙️</span>設定</button><button id="historyTab"><span aria-hidden="true">🕒</span>履歴</button><button id="analyticsTab"><span aria-hidden="true">📊</span>管理分析</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div></div>
 <main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
@@ -184,7 +197,22 @@ button:not(:disabled):hover,summary:hover {filter:brightness(.97)}
 <button id="sampleCsv" class="edit">サンプルCSVを保存</button><label>取込ファイル（UTF-8）<input type="file" id="importFile" accept=".csv,text/csv"></label>
 <button id="importCsv">内容を確認して取り込む</button></section>
 <section id="teamPage" hidden><h2><span class="section-icon" aria-hidden="true">👥</span>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
-<section id="historyPage" hidden><h2><span class="section-icon" aria-hidden="true">🕒</span>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><p id="notice" role="status"></p></main>
+<section id="historyPage" hidden><h2><span class="section-icon" aria-hidden="true">🕒</span>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><section id="analyticsPage" hidden><h2><span class="section-icon" aria-hidden="true">📊</span>管理分析</h2>
+<div class="metrics">
+<div><span>総在庫アイテム数</span><strong id="itemTotal"></strong><small>登録商品名の種類数</small></div>
+<div><span>⚠️ 要発注（不足）</span><strong id="lowTotal"></strong><small>発注点以下の在庫行</small></div>
+<div><span>📦 長期滞留候補</span><strong id="idleTotal"></strong><small>現在庫がある商品</small></div></div>
+<p class="scope" id="analysisScope"></p>
+<h3>🔥 出庫頻度ランキング TOP5</h3><ol id="ranking"></ol>
+<p class="scope">出庫頻度の高い商品を入口近くの棚へ移動すると、ピッキングの移動時間を短縮できます。</p>
+<div class="report-head"><h3>💰 滞留在庫の現金化・処分</h3><button id="cashAll">💰 現金化データ作成（一括）</button></div>
+<p class="scope">最後の出庫から30日以上経過した商品と、取得履歴に出庫記録がない商品を表示します。</p><div id="idleList"></div>
+<h3>👥 スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
+<p id="notice" role="status"></p></main><dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">現金化データ</h2><button class="edit" id="cashClose">閉じる</button></div>
+<p class="scope">数量は作成時の現在庫です。［ ］内を記入し、内容を確認してご利用ください。</p>
+<label>法人向け・一括査定依頼メール<textarea rows="7" id="mailDraft"></textarea></label><button id="copyMail">メール文面をコピー</button>
+<label>フリマ・ネット販売用の出品文<textarea rows="7" id="listingDraft"></textarea></label><button id="copyListing">出品文をコピー</button>
+<p role="status" id="copyResult"></p></dialog>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
      SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
 <script id="schema" type="text/plain">
@@ -359,6 +387,9 @@ function accept(data,ownWrite=false) {
       layout=null;
       notice("共有された配置を読み込み、再ロックしました。");
     }
+    // 表示中の集計は他端末の更新にも追従し、古い数量で作った文面は閉じます。
+    if (el("cashDialog").open) el("cashDialog").close();
+    if (!el("analyticsPage").hidden) renderAnalytics();
     revision = data.revision;
     render();
     if (!draft && !el("settingsPage").hidden) editSettings();
@@ -495,14 +526,15 @@ for (const direction of ["undo","redo"]) {
 }
 function tab(name) {
   if (name!=="search" && !leavePlacement()) return;
-  for (const id of ["search","add","team","settings","history"]) {
+  for (const id of ["search","add","team","settings","history","analytics"]) {
     el(id+"Page").hidden = id !== name;
     el(id+"Tab").setAttribute("aria-pressed",String(id === name));
   }
   notice("");
+  if (name==="analytics" && state) renderAnalytics();
   if (name === "settings" && state && !draft) editSettings();
 }
-for (const id of ["search","add","team","settings","history"]) el(id+"Tab").onclick = () => tab(id);
+for (const id of ["search","add","team","settings","history","analytics"]) el(id+"Tab").onclick = () => tab(id);
 
 // 保存用IDと表示名を分けることで、棚を改名しても既存在庫の位置を維持します。
 function labelOf(group,id) { return state[group].find(item => item.id === id).name; }
@@ -1144,6 +1176,94 @@ function drawCart() {
 }
 el("cartBar").onclick=()=>{el("cartList").hidden=!el("cartList").hidden;drawCart();};
 
+// 分析専用の読み取り処理です。商品は同じ名前を1種類として扱い、複数棚の在庫を合算します。
+// ログの「数量」ではなく1回の保存を1操作として数えます。Undoは別の操作として集計します。
+function warehouseReport(rows,history,staff,now=Date.now()) {
+  const products=new Map(), people=new Map(), outgoing=new Map();
+  const person=name=>{
+    if (!people.has(name)) people.set(name,{name,total:0,moves:0,undo:0});
+    return people.get(name);
+  };
+  staff.forEach(person);
+  let low=0;
+  for (const row of rows) {
+    if (!products.has(row.name)) products.set(row.name,{name:row.name,qty:0,last:null});
+    products.get(row.name).qty+=row.qty;
+    if (row.qty<=(row.minimum??1)) low++;
+  }
+  // 既存アプリが生成する「棚（段）の商品をN個出庫（変更前 → 変更後）」に一致する記録だけを採用。
+  // 商品名や設定内容に単に「出庫」という語が現れただけの操作は数えません。
+  const movement=/^[\s\S]+?（[\s\S]+?）の([\s\S]+)を\d+個(ピッキング出庫|出庫|入庫)（\d+ → \d+個?）(?: ／ 発注点 [^\n]+|［[^］]+］)?$/u;
+  for (const event of history) {
+    const worker=person(event.actor);
+    worker.total++;
+    if (event.detail==="1つ前の状態へ元に戻す") worker.undo++;
+    const match=movement.exec(event.detail);
+    if (!match) continue;
+    worker.moves++;
+    const [,name,action]=match;
+    if (action==="入庫") continue;
+    outgoing.set(name,(outgoing.get(name)||0)+1);
+    const product=products.get(name), time=Date.parse(event.moment);
+    if (product && Number.isFinite(time) && (product.last===null || time>product.last)) product.last=time;
+  }
+  const byName=(a,b)=>a.localeCompare(b,"ja");
+  const idle=[...products.values()].filter(p=>p.qty>0 && (p.last===null || now-p.last>=30*86400000))
+    .sort((a,b)=>(a.last??0)-(b.last??0)||byName(a.name,b.name));
+  return {total:products.size,low,idle,rank:[...outgoing].sort((a,b)=>b[1]-a[1]||byName(a[0],b[0])).slice(0,5),
+    staff:[...people.values()].sort((a,b)=>b.total-a.total||byName(a.name,b.name))};
+}
+function renderAnalytics() {
+  const report=warehouseReport(state.rows,events,state.staff);
+  el("itemTotal").textContent=report.total+"種";
+  el("lowTotal").textContent=report.low+"件";
+  el("idleTotal").textContent=report.idle.length+"種";
+  const date=value=>new Date(value).toLocaleDateString("ja-JP");
+  el("analysisScope").textContent="集計対象：現在庫と取得済みの最新"+events.length+"件の操作履歴"+
+    (events.length?"（"+date(events.at(-1).moment)+" ～ "+date(events[0].moment)+"）":"")+"。取得範囲より前の出庫は判定できません。";
+  const ranking=el("ranking");
+  ranking.replaceChildren(...report.rank.map(([name,count])=>node("li",name+"　"+count+"回")));
+  if (!report.rank.length) ranking.textContent="集計対象の出庫記録はありません。";
+  el("idleList").replaceChildren();
+  for (const product of report.idle) {
+    const line=node("div","","report-row"), summary=node("div","");
+    summary.append(node("strong",product.name+"　"+product.qty+"個"),node("small",product.last===null?"取得履歴に出庫なし":"最終出庫 "+date(product.last)));
+    const create=node("button","💰 現金化データ作成","edit");
+    create.onclick=()=>openCash([product]);
+    line.append(summary,create);
+    el("idleList").append(line);
+  }
+  if (!report.idle.length) el("idleList").textContent="現在の滞留候補はありません。";
+  el("cashAll").disabled=!report.idle.length;
+  el("cashAll").onclick=()=>openCash(report.idle);
+  el("staffReport").replaceChildren();
+  for (const worker of report.staff) {
+    const tr=node("tr","");
+    for (const value of [worker.name,worker.total,worker.moves,worker.undo]) tr.append(node("td",String(value)));
+    el("staffReport").append(tr);
+  }
+}
+// 品名と数量だけを在庫から転記。状態・価格など、記録されていない事実は記入欄として残します。
+function openCash(products) {
+  const lines=products.map(p=>"・"+p.name+"　"+p.qty+"個").join("\n");
+  el("mailDraft").value="件名：法人在庫の一括買取査定のお願い（"+products.length+"品目）\n\n買取ご担当者様\n\nお世話になります。下記在庫の買取査定をお願いいたします。\n\n"+lines+
+    "\n\n商品の状態・梱包：［状態、外箱の有無］\n引取場所：［市区町村］\n\n品目別の査定額、引取費用、お支払い条件をご案内いただけますでしょうか。写真等が必要でしたらお知らせください。\nよろしくお願いいたします。\n\n［会社名・担当者名・連絡先］";
+  el("listingDraft").value=products.map(p=>"商品名："+p.name+"\n販売可能数："+p.qty+"個\n出品単位：［単品／セット・個数］\n商品の説明：［用途・仕様・型番］\n状態：［未使用／中古・傷・付属品］\n販売価格：［金額］\n配送：［方法・送料負担・発送までの日数］").join("\n\n────────\n\n");
+  el("copyResult").textContent="";
+  el("cashDialog").showModal();
+}
+el("cashClose").onclick=()=>el("cashDialog").close();
+for (const [button,field] of [["copyMail","mailDraft"],["copyListing","listingDraft"]]) {
+  el(button).onclick=async()=>{
+    const input=el(field);
+    try {await navigator.clipboard.writeText(input.value);el("copyResult").textContent="コピーしました。";}
+    catch {
+      // クリップボードAPIが利用できない環境では、選択範囲のコピーを試みます。
+      input.focus();input.select();
+      el("copyResult").textContent=document.execCommand("copy")?"コピーしました。":"文面を選択しました。端末のコピー操作をご利用ください。";
+    }
+  };
+}
 // 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
 join();
 </script>
