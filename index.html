@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 端末の幅に合わせ、文字を拡大しても操作できるようにします。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倉庫在庫ロケーション検索</title>
+<style>
+/* 余白を含めて幅を計算し、広い画面でも片手で読める幅に収めます。 */
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:480px; background:#f1f4ef; color:#183e32; font:16px/1.55 system-ui,sans-serif }
+header { padding:28px 20px 18px; background:#183e32; color:white; border-bottom:5px solid #c4df77 }
+h1 { font-size:24px; line-height:1.35; margin:0 0 20px }
+nav,.pair { display:flex; gap:8px }
+nav button,.pair label { flex:1; min-width:0 }
+main { padding:20px 16px }
+section { background:white; border:1px solid #d6dfd6; border-radius:16px; padding:18px }
+h2 { font-size:21px; margin:0 0 16px }
+h3 { margin:22px 0 8px; font-size:16px }
+label { display:block; font-weight:650; margin-bottom:14px }
+input,select,button { font:inherit; min-height:46px; border-radius:9px }
+input,select { width:100%; margin-top:5px; padding:9px; border:1px solid #83968c; background:white; color:inherit }
+button { cursor:pointer; padding:8px 12px; background:#205741; color:white; border:0; font-weight:650 }
+nav button { background:#305245 }
+nav button[aria-pressed="true"] { background:#d6eca1; color:#183e32 }
+form button { width:100% }
+/* 棚は横4列。A列とB列の間に通路を取り、該当棚には赤い光と印を付けます。 */
+#map { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 6px; background:#eef2ec; border:1px solid #d6dfd6; padding:12px 8px; border-radius:10px }
+.shelf { text-align:center; padding:9px 0; border:1px solid #a6b8ac; border-bottom-width:4px; background:white; border-radius:5px; font-weight:700 }
+.hit { color:white; background:#ad2634; border-color:#951d2b; box-shadow:0 0 9px #ec7583 }
+/* 入口・中央通路・出荷場だけは4マス分の幅を使います。 */
+.landmark { grid-column:1 / -1; text-align:center; font-size:13px; font-weight:700; letter-spacing:.06em }
+.aisle { border-block:1px dashed #829780; padding:5px; color:#415644 }
+.occupied { background:#d4edcf; border-color:#81a77a }
+.shelf small { display:block; font-size:12px }
+#export { margin-top:20px; width:100%; color:#205741; background:white; border:1px solid #739480 }
+article { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid #d6dfd6; padding:12px 0; overflow-wrap:anywhere }
+article button { flex:none }
+#notice { margin:10px 2px; font-weight:600 }
+#join {display:flex;align-items:end;gap:8px} #join label {flex:1;margin:0} #join button {width:auto;background:#d6eca1;color:#183e32}
+#sync {font-size:14px} .shelf {overflow-wrap:anywhere;min-width:0}
+article {display:grid} .actions,.editrow {display:flex;gap:8px;align-items:center}
+.editrow {margin-bottom:8px} .editrow button {width:auto;flex:none}
+#settings>button {margin:6px 0 16px} button:disabled {opacity:.55}
+#notice {position:sticky;bottom:4px;background:#fff9d9;border-radius:8px;padding:8px} #notice:empty {display:none}
+</style>
+</head>
+<body>
+<header><form id="join"><label>倉庫ID（合言葉）<input type="password" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
+<nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="settingsTab">設定</button></nav></header>
+<main inert>
+<!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
+<section id="searchPage"><h2>在庫を検索</h2>
+<label>商品名<input type="search" id="query" placeholder="商品名の一部を入力"></label>
+<h3>棚の見取り図</h3><div id="map"></div>
+<h3 id="count">検索結果</h3><div id="results"></div>
+<button id="export">在庫データをCSVで保存</button></section>
+<!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
+<section id="addPage" hidden><h2>在庫登録</h2><form id="entry">
+<label>商品名<input id="product" required placeholder="例：作業用手袋"></label>
+<div class="pair"><label>棚番号<select id="location"></select></label>
+<label>段数<select id="level" required><option value="">選択</option></select></label></div>
+<label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
+<button>在庫を保存</button></form></section>
+<section id="settingsPage" hidden><h2>倉庫の設定</h2><form id="settings">
+<h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
+<h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
+<h3>目印の名前</h3><div id="marks"></div><button>設定を保存</button></form></section>
+<p id="notice" role="status"></p></main>
+<!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
+     SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
+<details><summary>管理者用・初期設定SQL</summary><p>初回は下記SQLをSupabaseのSQL Editorで実行します。契約倉庫の追加と利用停止の例はSQLの末尾にあります。</p><pre id="instructions" style="overflow:auto"></pre></details>
+<script id="schema" type="text/plain">
+begin;
+-- APIに公開しないスキーマに保存します。倉庫ごとに状態と更新番号を1行にまとめます。
+create schema if not exists warehouse_private;
+revoke all on schema warehouse_private from public, anon, authenticated;
+create table if not exists warehouse_private.rooms (
+  secret_hash bytea primary key,
+  topic uuid not null default gen_random_uuid(),
+  active boolean not null default true,
+  revision bigint not null default 0,
+  doc jsonb not null default jsonb_build_object(
+    'shelves',( '[{"id":"a1","name":"A-1"},{"id":"a2","name":"A-2"},{"id":"a3","name":"A-3"},{"id":"a4","name":"A-4"},{"id":"b1","name":"B-1"},{"id":"b2","name":"B-2"},{"id":"b3","name":"B-3"},{"id":"b4","name":"B-4"}]' )::jsonb,
+    'levels','[{"id":"top","name":"上段"},{"id":"mid","name":"中段"},{"id":"low","name":"下段"}]'::jsonb,
+    'marks','["【入口・事務所】","← 中央通路 →","【出荷・梱包スペース】"]'::jsonb,
+    'rows','[]'::jsonb)
+);
+alter table warehouse_private.rooms enable row level security;
+revoke all on warehouse_private.rooms from public, anon, authenticated;
+-- ハッシュはサーバー側で計算します。公開キーだけで全倉庫を一覧取得する経路はありません。
+-- p_docを省略すると読取専用。更新時は行ロックで他端末と順番待ちをします。
+create or replace function public.warehouse_sync_v1(p_secret text, p_revision bigint default null, p_doc jsonb default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  room warehouse_private.rooms%rowtype;
+  group_key text;
+begin
+  select * into room from warehouse_private.rooms
+  where secret_hash=sha256(convert_to(p_secret,'UTF8')) and active for update;
+  if not found then raise exception '倉庫IDまたは契約状態を確認してください。'; end if;
+  if p_doc is not null then
+    -- 古い画面からの書き込みは拒否し、他端末が出庫した在庫の復活を防ぎます。
+    if room.revision is distinct from p_revision then raise exception '他の端末で更新されました。最新の内容を確認してください。'; end if;
+    if jsonb_typeof(p_doc) is distinct from 'object' or octet_length(p_doc::text)>2000000 then raise exception 'データ形式または容量を確認してください。'; end if;
+    foreach group_key in array array['shelves','levels','marks','rows'] loop
+      if jsonb_typeof(p_doc->group_key) is distinct from 'array' then raise exception '配列が必要です。'; end if;
+    end loop;
+    foreach group_key in array array['shelves','levels'] loop
+      -- IDと表示名は一意。改名後も在庫は固定IDで同じ位置を参照します。
+      if jsonb_array_length(p_doc->group_key)<1 or exists (
+        select 1 from jsonb_array_elements(p_doc->group_key) x
+        where coalesce(length(trim(x->>'name')),0) not between 1 and 80 or coalesce(length(x->>'id'),0) not between 1 and 80
+      ) or exists(select 1 from jsonb_array_elements(p_doc->group_key) x group by x->>'id' having count(*)>1)
+        or exists(select 1 from jsonb_array_elements(p_doc->group_key) x group by x->>'name' having count(*)>1)
+      then raise exception '棚・段には重複しない名前が必要です。'; end if;
+    end loop;
+    if jsonb_array_length(p_doc->'marks')<>3 or exists(select 1 from jsonb_array_elements(p_doc->'marks') x where jsonb_typeof(x)<>'string' or length(trim(x#>>'{}')) not between 1 and 80)
+    then raise exception '目印を3つ入力してください。'; end if;
+    if exists(select 1 from jsonb_array_elements(p_doc->'rows') r
+      where coalesce(length(trim(r->>'name')),0) not between 1 and 160
+      or jsonb_typeof(r->'qty') is distinct from 'number' or (r->>'qty') !~ '^[1-9][0-9]{0,8}$'
+      or not exists(select 1 from jsonb_array_elements(p_doc->'shelves') s where s->>'id'=r->>'shelf')
+      or not exists(select 1 from jsonb_array_elements(p_doc->'levels') l where l->>'id'=r->>'level'))
+      or exists(select 1 from jsonb_array_elements(p_doc->'rows') r group by r->>'name',r->>'shelf',r->>'level' having count(*)>1)
+    then raise exception '数量、商品名、保管位置を確認してください。'; end if;
+    update warehouse_private.rooms set doc=p_doc, revision=revision+1
+      where secret_hash=room.secret_hash returning * into room;
+  end if;
+  return jsonb_build_object('doc',room.doc,'revision',room.revision,'topic',room.topic);
+end $$;
+revoke all on function public.warehouse_sync_v1(text,bigint,jsonb) from public;
+grant execute on function public.warehouse_sync_v1(text,bigint,jsonb) to anon,authenticated;
+insert into warehouse_private.rooms(secret_hash) values(sha256(convert_to('demo-warehouse','UTF8'))) on conflict do nothing;
+commit;
+-- 契約開始時：次の1行のコメントを外して実行。返されたランダムな合言葉を契約先だけに渡します。
+-- with token as (select gen_random_uuid()::text as secret), added as (insert into warehouse_private.rooms(secret_hash) select sha256(convert_to(secret,'UTF8')) from token returning 1) select secret from token,added;
+-- 契約停止時：対象の合言葉に置き換えて実行。再開時はactive=trueにします。
+-- update warehouse_private.rooms set active=false where secret_hash=sha256(convert_to('対象の合言葉','UTF8'));
+</script>
+<!-- SDKは通知用。読み書きには標準のfetchを使い、通知回線が切れても定期読込を続けます。 -->
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+el("instructions").textContent = el("schema").textContent.trim();
+const base = "https://nwjancsbzulpqnbdybsk.supabase.co";
+const key = "sb_publishable_-gE_KOWtZ50Z5qWOBkZOYQ_Z2ZGhWDK";
+let secret, state, revision, channel, client, connectedTopic;
+let generation = 0, reading = false, saving = false, live = false, draft = null;
+const main = document.querySelector("main");
+const notice = message => { el("notice").textContent = message; };
+function status(message) {
+  el("sync").textContent = (secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
+}
+// タイムアウトを設け、電波が悪くてもボタンを永久にロックしないようにします。
+async function request(extra = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(base + "/rest/v1/rpc/warehouse_sync_v1", {
+      method:"POST", headers:{apikey:key, "Content-Type":"application/json"},
+      body:JSON.stringify({p_secret:secret, ...extra}), signal:controller.signal, cache:"no-store"
+    });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.code === "PGRST202" ? "管理者用の初期設定SQLを実行してください。" : data.message || "通信エラー");
+    return data;
+  } finally { clearTimeout(timer); }
+}
+// 通知には商品名・数量・合言葉を載せません。受け手は自分の合言葉で最新状態を取得します。
+function subscribe(topic) {
+  if (!window.supabase || connectedTopic === topic) return;
+  client ??= window.supabase.createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  connectedTopic = topic;
+  const current = generation;
+  channel = client.channel("inventory-" + topic)
+    .on("broadcast",{event:"changed"},() => { if (generation === current) refresh(); })
+    .subscribe(result => {
+      if (generation !== current) return;
+      live = result === "SUBSCRIBED";
+      if (live) refresh();
+    });
+}
+// 返信順が前後しても古い版を表示しません。設定を編集中の下書きも維持します。
+function accept(data) {
+  if (!state || data.revision > revision) {
+    state = data.doc;
+    revision = data.revision;
+    render();
+    if (!draft && !el("settingsPage").hidden) editSettings();
+  }
+  main.inert = false;
+}
+async function refresh() {
+  if (reading || saving || document.hidden) return;
+  const current = generation;
+  reading = true;
+  status("同期中...");
+  try {
+    const data = await request();
+    if (current !== generation) return;
+    accept(data);
+    subscribe(data.topic);
+    status(live ? "同期済み" : "定期同期中");
+  } catch (error) {
+    if (current === generation) {
+      main.inert = true;
+      status("接続エラー ｜ " + error.message + "（再接続できます）");
+    }
+  } finally { if (current === generation) reading = false; }
+}
+// 倉庫を切り替えると前の一覧・下書き・入力値を消し、遅れて届いた前倉庫の応答も無効にします。
+function join(event) {
+  event?.preventDefault();
+  if (saving) return;
+  generation++;
+  if (channel) client.removeChannel(channel).catch(() => {});
+  channel = connectedTopic = state = draft = null;
+  reading = live = false;
+  secret = el("secret").value.trim() || "demo-warehouse";
+  for (const id of ["map","results","shelves","levels","marks","count","location","level"]) el(id).replaceChildren();
+  el("entry").reset();
+  el("query").value = "";
+  main.inert = true;
+  tab("search");
+  refresh();
+}
+el("join").onsubmit = join;
+// 復帰時と一定間隔で再読込し、スリープ中や送信失敗で取り逃した通知を補います。
+document.addEventListener("visibilitychange",() => refresh());
+window.addEventListener("online",() => refresh());
+setInterval(refresh,5000);
+
+// サーバーが受理するまでは画面上の数量を変更しません。書込みを自動再送すると
+// 電波切断直前に成功した出庫を二重計上するので、失敗時は読み直すだけにします。
+async function save(next, success) {
+  if (saving || main.inert) return;
+  saving = true;
+  main.inert = true;
+  el("join").querySelector("button").disabled = true;
+  status("同期中...");
+  try {
+    const data = await request({p_revision:revision,p_doc:next});
+    accept(data);
+    success();
+    channel?.send({type:"broadcast",event:"changed",payload:{}}).catch(() => {});
+    status("同期済み");
+  } catch (error) {
+    notice("保存結果を確認してください。 " + error.message);
+  } finally {
+    saving = false;
+    el("join").querySelector("button").disabled = false;
+    refresh();
+  }
+}
+function tab(name) {
+  for (const id of ["search","add","settings"]) {
+    el(id+"Page").hidden = id !== name;
+    el(id+"Tab").setAttribute("aria-pressed",String(id === name));
+  }
+  notice("");
+  if (name === "settings" && state && !draft) editSettings();
+}
+for (const id of ["search","add","settings"]) el(id+"Tab").onclick = () => tab(id);
+
+// 保存用IDと表示名を分けることで、棚を改名しても既存在庫の位置を維持します。
+function labelOf(group,id) { return state[group].find(item => item.id === id).name; }
+function choices(id,group) {
+  const select = el(id), old = select.value;
+  select.replaceChildren(...state[group].map(item => new Option(item.name,item.id)));
+  if (state[group].some(item => item.id === old)) select.value = old;
+}
+function node(tag,text,style) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (style) element.className = style;
+  return element;
+}
+const normalize = value => value.normalize("NFKC").toLowerCase().trim();
+function render() {
+  choices("location","shelves");
+  choices("level","levels");
+  const query = normalize(el("query").value);
+  const rows = state.rows.filter(row => normalize(row.name).includes(query));
+  // 通路は棚リストの中央に置きます。検索中は一致する段だけを表示します。
+  const map = el("map");
+  map.replaceChildren(node("div",state.marks[0],"landmark"));
+  state.shelves.forEach((shelf,index) => {
+    const found = rows.filter(row => row.shelf === shelf.id);
+    const cell = node("div",shelf.name,"shelf" + (found.length ? (query ? " hit" : " occupied") : ""));
+    for (const level of state.levels) {
+      if (found.some(row => row.level === level.id)) cell.append(node("small","（"+level.name+"）"));
+    }
+    map.append(cell);
+    if (index+1 === Math.ceil(state.shelves.length/2)) map.append(node("div",state.marks[1],"landmark aisle"));
+  });
+  map.append(node("div",state.marks[2],"landmark"));
+  el("count").textContent = (query ? "検索結果" : "全在庫") + " · " + rows.length + "件";
+  const results = el("results");
+  results.replaceChildren();
+  if (!rows.length) results.textContent = query ? "該当する在庫はありません。" : "在庫はまだありません。";
+  for (const row of rows) {
+    const item = node("article","");
+    item.append(node("strong",row.name),node("span",labelOf("shelves",row.shelf)+"（"+labelOf("levels",row.level)+"） ／ 残り "+row.qty+"個"));
+    const actions = node("div","","actions");
+    for (const [label,mode] of [["1個取り出す","one"],["数量変更","adjust"]]) {
+      const button = node("button",label);
+      button.onclick = () => adjust(row,mode);
+      actions.append(button);
+    }
+    item.append(actions);
+    results.append(item);
+  }
+}
+el("query").oninput = () => { if (state) render(); };
+// 増減は複製上で計算し、その計算に使った更新番号と一緒に送信します。
+const same = (a,b) => a.name===b.name && a.shelf===b.shelf && a.level===b.level;
+el("entry").onsubmit = event => {
+  event.preventDefault();
+  const row = {name:el("product").value.trim(), shelf:el("location").value, level:el("level").value, qty:Number(el("quantity").value)};
+  if (!row.name || !Number.isInteger(row.qty) || row.qty<1) return notice("商品名と正の整数を入力してください。");
+  const next = structuredClone(state);
+  const existing = next.rows.find(item => same(item,row));
+  if (existing) existing.qty += row.qty;
+  else next.rows.push(row);
+  save(next,() => {el("entry").reset(); notice("在庫を登録しました。");});
+};
+function adjust(row,mode) {
+  let qty = row.qty-1;
+  if (mode === "adjust") {
+    // マイナス入力はまとめ出庫、0以上なら棚卸し後の実数への変更です。
+    const input = prompt(row.name+"（現在 "+row.qty+"個）\n変更後の数量、または出庫数をマイナスで入力してください。例：-3",String(row.qty));
+    if (input === null) return;
+    if (!/^-?\d+$/.test(input.trim())) return notice("整数を入力してください。");
+    const value = Number(input);
+    qty = value < 0 ? row.qty+value : value;
+  }
+  if (!Number.isSafeInteger(qty) || qty<0 || qty>999999999) return notice("在庫数と入力数量を確認してください。");
+  if (qty===row.qty) return;
+  const next = structuredClone(state);
+  const index = next.rows.findIndex(item => same(item,row));
+  if (!qty) next.rows.splice(index,1);
+  else next.rows[index].qty = qty;
+  save(next,() => notice("数量を更新しました。"));
+}
+// 設定は保存ボタンを押すまで下書きに置きます。別端末による設定変更を検知するため、
+// 編集開始時の設定も控えます。在庫数量だけが変化した場合はそのまま編集を続けられます。
+function configuration() {
+  return {shelves:state.shelves,levels:state.levels,marks:state.marks};
+}
+function editSettings() {
+  draft = {base:JSON.stringify(configuration()), values:structuredClone(configuration())};
+  drawSettings();
+}
+function drawSettings() {
+  for (const group of ["shelves","levels"]) {
+    const box = el(group);
+    box.replaceChildren();
+    draft.values[group].forEach((item,index) => {
+      const line = node("div","","editrow"), input = document.createElement("input");
+      input.setAttribute("aria-label",(group==="shelves"?"棚":"段")+(index+1)+"の名前");
+      input.required = true;
+      input.maxLength = 80;
+      input.value = item.name;
+      input.oninput = () => { item.name = input.value; };
+      const remove = node("button","削除");
+      remove.type = "button";
+      remove.onclick = () => {
+        const field = group==="shelves" ? "shelf" : "level";
+        if (state.rows.some(row => row[field]===item.id)) return notice("在庫がある保管位置は削除できません。");
+        if (draft.values[group].length===1) return notice("棚・段はそれぞれ1つ以上必要です。");
+        draft.values[group].splice(index,1);
+        drawSettings();
+      };
+      line.append(input,remove);
+      box.append(line);
+    });
+  }
+  el("marks").replaceChildren();
+  ["入口","通路","出荷場"].forEach((title,index) => {
+    const label = node("label",title), input = document.createElement("input");
+    input.value = draft.values.marks[index];
+    input.maxLength = 80;
+    input.required = true;
+    input.oninput = () => { draft.values.marks[index] = input.value; };
+    label.append(input);
+    el("marks").append(label);
+  });
+}
+for (const [button,group] of [["newShelf","shelves"],["newLevel","levels"]]) {
+  el(button).onclick = () => {
+    draft.values[group].push({id:crypto.randomUUID(),name:""});
+    drawSettings();
+    el(group).lastElementChild.querySelector("input").focus();
+  };
+}
+el("settings").onsubmit = event => {
+  event.preventDefault();
+  if (draft.base !== JSON.stringify(configuration())) {
+    editSettings();
+    return notice("他端末で設定が変更されました。最新の設定を表示しましたので、編集し直してください。");
+  }
+  const values = structuredClone(draft.values);
+  for (const group of ["shelves","levels"]) {
+    for (const item of values[group]) item.name = item.name.trim();
+    const names = values[group].map(item => item.name);
+    if (names.includes("") || new Set(names).size !== names.length) return notice("空欄と同じリスト内の重複名を確認してください。");
+  }
+  values.marks = values.marks.map(name => name.trim());
+  if (values.marks.includes("")) return notice("目印の名前を入力してください。");
+  // 最新の在庫行を引き継ぎ、設定だけを差し替えます。
+  save({...state,...values},() => {editSettings(); notice("倉庫の設定を保存しました。");});
+};
+// CSVでは値を二重引用符で囲み、値の中の引用符は2つに重ねます。
+// Excelが商品名を数式として実行しないよう、数式の開始記号には引用符を前置します。
+function csvCell(value) {
+  let text = String(value);
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+function exportStock() {
+  // 検索結果ではなく保存データを読み直すので、絞り込み中でも全棚を出力できます。
+  const lines = [["商品名", "棚番号", "段数", "数量"]];
+  for (const row of state.rows) lines.push([row.name, labelOf("shelves", row.shelf), labelOf("levels", row.level), row.qty]);
+  const csv = lines.map(fields => fields.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  // 先頭のBOMはExcelにUTF-8を知らせる印です。Blobはブラウザ内で作るファイルです。
+  const file = new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "倉庫在庫-" + new Date().toISOString().replaceAll(":", "-") + ".csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // ダウンロード開始を待って一時URLを解放し、メモリを使い続けないようにします。
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+el("export").onclick = exportStock;
+
+// 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
+join();
+</script>
+</body>
+</html>
