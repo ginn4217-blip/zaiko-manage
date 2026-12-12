@@ -161,6 +161,10 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 #cashDialog input {min-width:0} #cashDialog summary {cursor:pointer}
 #cashDialog textarea {resize:vertical} #cashDialog #mailDraft {background:var(--bg)}
 @media(max-width:400px){.request-fields {grid-template-columns:1fr;gap:0}.request-fields label {margin-bottom:0}.request-actions button {padding-inline:6px}}
+.radar-wrap {max-width:900px;margin:20px auto;padding-inline:16px}
+body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
+.consent {display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg);border-radius:8px}
+.consent input {width:20px;min-height:20px;flex:none;margin:0;accent-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -168,12 +172,14 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 <div class="mast"><div class="mast-inner">
 <div class="brand-row"><h1><span class="brand-symbol" aria-hidden="true">▦</span>倉庫在庫ロケーション検索</h1>
 <!-- detailsは標準の開閉部品です。キーボードでも使え、接続処理には変更を加えません。 -->
-<details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
+<details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
 <div class="status-row"><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true">🔍</span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true">📦</span>在庫登録</button><button id="teamTab"><span aria-hidden="true">👥</span>スタッフ</button><button id="settingsTab"><span aria-hidden="true">⚙️</span>設定</button><button id="historyTab"><span aria-hidden="true">🕒</span>履歴</button><button id="analyticsTab"><span aria-hidden="true">📊</span>管理分析</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div></div>
-<main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
+<div class="radar-wrap" id="radar" hidden><section><h2>👑 運営マスター管理モード</h2><h3>マスター管理レーダー</h3>
+<p class="scope">査定を許可した契約倉庫の現在庫を、倉庫別・数量の多い順に表示します。余剰目安は現在庫から発注点を引いた個数です。</p>
+<button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2><span class="section-icon" aria-hidden="true">🔍</span>在庫を検索</h2>
 <label>商品名<input type="search" id="query" placeholder="商品名で検索"></label>
@@ -192,7 +198,7 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 <label>段数<select id="level" required><option value="">選択</option></select></label></div>
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
 <label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><button>在庫を保存</button></form></section>
-<section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true">⚙️</span>倉庫の設定</h2><form id="settings">
+<section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true">⚙️</span>倉庫の設定</h2><form id="settings"><label class="consent"><input id="allowAppraisal" type="checkbox">運営による余剰在庫の事前査定・現金化提案を許可する</label>
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
 <div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
 <h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
@@ -301,6 +307,66 @@ end $$;
 revoke all on function public.warehouse_sync_v2(text,bigint,jsonb,text,text) from public;
 grant execute on function public.warehouse_sync_v2(text,bigint,jsonb,text,text) to anon,authenticated;
 insert into warehouse_private.rooms(secret_hash) values(sha256(convert_to('demo-warehouse','UTF8'))) on conflict do nothing;
+-- 運営機能の追加SQL（ここから）。既存プロジェクトではこの区間をトランザクション内で一度実行します。
+-- マスターキー本体はHTMLにもDBにも保存せず、非公開テーブルに256ビットのハッシュだけを保管します。
+create table if not exists warehouse_private.radar_key (
+  singleton boolean primary key default true check(singleton), digest bytea not null
+);
+alter table warehouse_private.radar_key enable row level security;
+revoke all on warehouse_private.radar_key from public,anon,authenticated;
+-- 倉庫名は任意。未設定なら接続用の秘密と無関係な管理番号を使用します。
+alter table warehouse_private.rooms add column if not exists radar_id uuid not null default gen_random_uuid();
+alter table warehouse_private.rooms add column if not exists radar_label text;
+-- 旧端末が項目のない古い文書を書き戻しても、明示的に拒否した倉庫の設定を引き継ぎます。
+create or replace function warehouse_private.keep_appraisal_choice() returns trigger
+language plpgsql set search_path='' as $$
+begin
+  if old.doc ? 'allowAppraisal' and not (new.doc ? 'allowAppraisal') then
+    new.doc=jsonb_set(new.doc,'{allowAppraisal}',old.doc->'allowAppraisal');
+  end if;
+  return new;
+end $$;
+drop trigger if exists keep_appraisal_choice on warehouse_private.rooms;
+create trigger keep_appraisal_choice before update of doc on warehouse_private.rooms
+for each row execute function warehouse_private.keep_appraisal_choice();
+
+create or replace function public.warehouse_master_radar_v1(p_master_secret text)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;
+begin
+  -- 不一致時は倉庫の存在・件数・データを一切返さず、通常接続への分岐だけを許します。
+  if not exists(select 1 from warehouse_private.radar_key where digest=sha256(convert_to(p_master_secret,'UTF8'))) then
+    return jsonb_build_object('authorized',false);
+  end if;
+  with eligible as materialized (
+    select r.* from warehouse_private.rooms r where r.active
+      and r.secret_hash<>sha256(convert_to('demo-warehouse','UTF8'))
+      and (not (r.doc ? 'allowAppraisal') or r.doc->'allowAppraisal'='true'::jsonb)
+  ), stocks as (
+    select w.radar_id,coalesce(nullif(trim(w.radar_label),''),'倉庫 '||left(w.radar_id::text,8)) label,
+      x->>'name' name, x->>'shelf' shelf_id, x->>'level' level_id,
+      (select s->>'name' from jsonb_array_elements(w.doc->'shelves') s where s->>'id'=x->>'shelf') shelf,
+      (select l->>'name' from jsonb_array_elements(w.doc->'levels') l where l->>'id'=x->>'level') level,
+      (x->>'qty')::int qty,coalesce((x->>'minimum')::int,1) minimum
+    from eligible w cross join lateral jsonb_array_elements(w.doc->'rows') x where (x->>'qty')::int>0
+  ), outbound as (
+    -- 履歴の本文・担当者は配信せず、商品単位の最終出庫日時だけを計算します。
+    select w.radar_id,(regexp_match(e.detail,'^.*?（.*?）の(.+)を[0-9]+個(?:ピッキング)?出庫（[0-9]+ → [0-9]+個）(?:［[^］]+］)?$'))[1] name,e.moment
+    from eligible w join warehouse_private.events e on e.room_key=w.secret_hash
+    where e.detail like '%個%出庫（%'
+  ), last_out as (select radar_id,name,max(moment) moment from outbound where name is not null group by radar_id,name)
+  select coalesce(jsonb_agg(jsonb_build_object('warehouse',s.label,'id',s.radar_id,'name',s.name,
+    'shelf',s.shelf,'level',s.level,'qty',s.qty,'minimum',s.minimum,'lastOut',h.moment)
+    order by s.label,s.radar_id,s.qty desc,s.name,s.shelf,s.level),'[]'::jsonb) into result
+  from stocks s left join last_out h using(radar_id,name);
+  return jsonb_build_object('authorized',true,'rows',result);
+end $$;
+revoke all on function public.warehouse_master_radar_v1(text) from public;
+grant execute on function public.warehouse_master_radar_v1(text) to anon,authenticated;
+-- 運営機能の追加SQL（ここまで）。
+-- 管理者のみ：次の1文を別途SQL Editorで実行し、返されたキーを安全に保管します。
+-- 再実行はキーの再発行です。以前のキーは直ちに無効になります。
+-- with token as materialized (select gen_random_uuid()::text as secret), saved as (insert into warehouse_private.radar_key(singleton,digest) select true,sha256(convert_to(secret,'UTF8')) from token on conflict(singleton) do update set digest=excluded.digest returning singleton) select secret as master_key from token,saved;
 commit;
 -- 契約開始時：次の1行のコメントを外して実行。返されたランダムな合言葉を契約先だけに渡します。
 -- with token as (select gen_random_uuid()::text as secret), added as (insert into warehouse_private.rooms(secret_hash) select sha256(convert_to(secret,'UTF8')) from token returning 1) select secret from token,added;
@@ -328,17 +394,18 @@ el("operator").onchange = () => {
 let view = "home", shelfId = "", imageJob = 0, encoding = false;
 const main = document.querySelector("main");
 const notice = message => { el("notice").textContent = message; };
+let accessMode="probe";
 function status(message) {
-  el("sync").textContent = (secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
+  el("sync").textContent = (accessMode==="master" ? "運営管理" : secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
 }
 // タイムアウトを設け、電波が悪くてもボタンを永久にロックしないようにします。
-async function request(extra = {}) {
+async function request(extra = {},radar=false) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(base + "/rest/v1/rpc/warehouse_sync_v2", {
+    const response = await fetch(base + "/rest/v1/rpc/" + (radar?"warehouse_master_radar_v1":"warehouse_sync_v2"), {
       method:"POST", headers:{apikey:key, "Content-Type":"application/json"},
-      body:JSON.stringify({p_secret:secret, ...extra}), signal:controller.signal, cache:"no-store"
+      body:JSON.stringify(radar?{p_master_secret:secret}:{p_secret:secret, ...extra}), signal:controller.signal, cache:"no-store"
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.code === "PGRST202" ? "倉庫の更新準備が必要です。管理者にご連絡ください。" : data.message || "通信エラー");
@@ -379,6 +446,7 @@ function accept(data,ownWrite=false) {
     state.staff ??= ["管理者","スタッフA","スタッフB"];
     state.image ??= "";
     state.pins ??= {};
+    state.allowAppraisal ??= true;
     el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(name => new Option(name,name)));
     el("operator").value = state.staff.includes(preferredActor) ? preferredActor : "";
     // サーバーが日時の新しい順に返す履歴を、安全なテキストとして表示します。
@@ -407,12 +475,50 @@ function accept(data,ownWrite=false) {
   main.inert = saving;
   stackButtons();
 }
+// 運営の一覧は通常倉庫のstateやUndo履歴に混ぜません。表示にはRPCの明示的な成功が必要です。
+function clearRadar() {
+  document.body.classList.remove("master-view");
+  el("radar").hidden=true;
+  el("radarList").replaceChildren();
+}
+function showRadar(rows) {
+  const list=el("radarList");
+  list.replaceChildren();
+  let previous=null;
+  for (const entry of rows) {
+    if (previous!==entry.id) {list.append(node("h3",entry.warehouse));previous=entry.id;}
+    const line=node("div","","report-row");
+    const description=node("div","");
+    description.append(node("strong",entry.name+"　"+entry.qty+"個"),node("small",entry.shelf+"（"+entry.level+"） ／ 発注点 "+entry.minimum+"個"));
+    const idle=!entry.lastOut || Date.now()-Date.parse(entry.lastOut)>=30*86400000;
+    const extra=Math.max(0,entry.qty-entry.minimum);
+    line.append(description,node("span","余剰目安 "+extra+"個"+(idle?" ／ 滞留候補":"")));
+    list.append(line);
+  }
+  if (!rows.length) list.textContent="対象の在庫はありません。";
+  document.body.classList.add("master-view");
+  el("radar").hidden=false;
+}
+el("radarExit").onclick=()=>{el("secret").value="";join();};
 async function refresh() {
   if (reading || saving || document.hidden) return;
   const current = generation;
   reading = true;
   status("同期中...");
   try {
+    if (accessMode!=="warehouse") {
+      const auth=await request({},true);
+      if (current!==generation) return;
+      if (auth.authorized===true && Array.isArray(auth.rows)) {
+        accessMode="master";
+        showRadar(auth.rows);
+        el("connected").textContent="運営マスターとして接続中";
+        status("同期済み");
+        return;
+      }
+      if (accessMode==="master" || auth.authorized!==false) throw Error("認証を確認できません。再接続してください。");
+      accessMode="warehouse";
+    }
     const data = await request();
     if (current !== generation || saving) return;
     const first = !state;
@@ -426,6 +532,8 @@ async function refresh() {
     status(live ? "同期済み" : "定期同期中");
   } catch (error) {
     if (current === generation) {
+      clearRadar();
+      el("connected").textContent="";
       main.inert = true;
       stackButtons();
       status("接続エラー ｜ " + error.message + "（再接続できます）");
@@ -445,11 +553,14 @@ function join(event) {
   el("importFile").value="";
   stackButtons();
   generation++;
+  clearRadar();
+  accessMode="probe";
   el("connected").textContent="";
   if (channel) client.removeChannel(channel).catch(() => {});
   channel = connectedTopic = state = draft = null;
   reading = live = false;
   secret = el("secret").value.trim() || "demo-warehouse";
+  el("secret").value="";
   for (const id of ["map","results","shelves","levels","marks","count","location","level"]) el(id).replaceChildren();
   view="home";
   shelfId="";
@@ -815,13 +926,15 @@ el("upload").onchange=async () => {
   }
 };
 function configuration() {
-  return {shelves:state.shelves,levels:state.levels,marks:state.marks,image:state.image,pins:state.pins};
+  return {allowAppraisal:state.allowAppraisal,shelves:state.shelves,levels:state.levels,marks:state.marks,image:state.image,pins:state.pins};
 }
 function editSettings() {
   draft = {base:JSON.stringify(configuration()), values:structuredClone(configuration())};
   drawSettings();
 }
 function drawSettings() {
+  el("allowAppraisal").checked=draft.values.allowAppraisal;
+  el("allowAppraisal").onchange=()=>{draft.values.allowAppraisal=el("allowAppraisal").checked;};
 
   drawPlacement();
   for (const group of ["shelves","levels"]) {
@@ -892,6 +1005,7 @@ el("settings").onsubmit = event => {
   }
   if (values.image!==state.image) changes.push(values.image?"見取り図画像を更新":"見取り図をマス目に変更");
   if (JSON.stringify(values.pins)!==JSON.stringify(state.pins)) changes.push("棚ピンの配置を変更");
+  if (values.allowAppraisal!==state.allowAppraisal) changes.push("運営による査定・提案を"+(values.allowAppraisal?"許可":"停止"));
   if (!changes.length) return notice("設定に変更はありません。");
   save({...state,...values},"棚の設定変更 ／ "+changes.join(" ／ "),() => {editSettings(); notice("倉庫の設定を保存しました。");});
 };
