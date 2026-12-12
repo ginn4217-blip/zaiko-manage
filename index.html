@@ -53,16 +53,32 @@ article {display:grid} .actions,.editrow {display:flex;gap:8px;align-items:cente
 .minor {background:transparent;color:#5b3636;text-decoration:underline;font-size:14px}
 .editrow input {min-width:0} .editrow button {padding:6px 9px}
 #history article {white-space:pre-wrap} #history small {color:#53665c}
+/* 画像は縦横比を保つため、画面幅が変わっても百分率のピン座標が同じ場所を指します。 */
+[hidden] {display:none!important}
+textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83968c;border-radius:8px}
+#map.photo {display:block;background:none;padding:0;border:0}
+.plan {position:relative;isolation:isolate} .plan img {width:100%;height:auto;display:block;border-radius:8px}
+.pin {position:absolute;transform:translate(-50%,-50%);padding:4px 8px;min-height:32px;max-width:48%;overflow-wrap:anywhere;border:2px solid white;box-shadow:0 1px 5px #0006}
+.plan span.pin {background:#205741;color:white;border-radius:8px}.pin.hit {background:#b41733;z-index:2;animation:beacon 1.6s ease-in-out infinite}
+@keyframes beacon {50% {transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 0 6px #e6475660}}
+@media(prefers-reduced-motion:reduce){.plan span.pin {background:#205741;color:white;border-radius:8px}.pin.hit {animation:none;transform:translate(-50%,-50%) scale(1.12)}}
+.plan {margin:18px 12px}.filters {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.filters button {flex:auto} #shortage {margin:0} #all[aria-pressed="true"] {outline:3px solid #98b572}
+.shelf {color:#183e32}.shelf.hit {color:white}.selected {outline:3px solid #3155a0}
+.actions .primary {flex:1;min-height:50px} .edit {background:#edf1ed;color:#284838}
+.more {padding:8px;background:#f1f4ef} #preview {cursor:crosshair}
+#unplaced:not(:empty) {margin-top:12px} #unplaced small {width:100%}
 </style>
 </head>
 <body>
-<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<input id="operator" maxlength="60" placeholder="例：田中"></label><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
+<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
 <nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="settingsTab">設定</button><button id="historyTab">履歴</button></nav></header>
 <main inert>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2>在庫を検索</h2>
-<button id="shortage" aria-pressed="false"></button><label>商品名<input type="search" id="query" placeholder="商品名の一部を入力"></label>
-<h3>棚の見取り図</h3><div id="map"></div>
+<label>商品名<input type="search" id="query" placeholder="商品名の一部を入力"></label>
+<h3>棚の見取り図</h3><div id="map"></div><div id="unplaced" class="actions"></div>
+<div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
 <h3 id="count">検索結果</h3><div id="results"></div>
 <button id="export">在庫データをCSVで保存</button></section>
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
@@ -73,6 +89,10 @@ article {display:grid} .actions,.editrow {display:flex;gap:8px;align-items:cente
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
 <label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2>倉庫の設定</h2><form id="settings">
+<label>スタッフ名簿<textarea id="staff" rows="4" required aria-describedby="staffHelp"></textarea></label><p id="staffHelp">1行に1人の名前を入力してください。</p>
+<h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
+<div id="placement" hidden><label>配置する棚<select id="pinShelf"></select></label><p>棚を選び、画像上の位置をタップしてください。</p>
+<div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
 <h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
 <h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
 <h3>目印の名前</h3><div id="marks"></div><button>設定を保存</button></form></section>
@@ -167,15 +187,19 @@ commit;
 "use strict";
 const el = id => document.getElementById(id);
 // 担当者名だけを端末に記憶します。在庫と履歴は倉庫ごとにクラウドで共有します。
-try { el("operator").value = localStorage.getItem("warehouse-operator") || ""; } catch {}
-el("operator").oninput = () => {
-  try { localStorage.setItem("warehouse-operator",el("operator").value.trim()); } catch {}
+// 通信先と倉庫の読み込み状態。公開キーに管理者用の権限はありません。
+const base="https://nwjancsbzulpqnbdybsk.supabase.co";
+const key="sb_publishable_-gE_KOWtZ50Z5qWOBkZOYQ_Z2ZGhWDK";
+let secret,state,revision,channel,client,connectedTopic;
+let generation=0,reading=false,saving=false,live=false,draft=null;
+let preferredActor = "";
+try { preferredActor = localStorage.getItem("warehouse-operator") || ""; } catch {}
+el("operator").onchange = () => {
+  preferredActor = el("operator").value;
+  try { localStorage.setItem("warehouse-operator",preferredActor); } catch {}
 };
-let shortageOnly = false;
-const base = "https://nwjancsbzulpqnbdybsk.supabase.co";
-const key = "sb_publishable_-gE_KOWtZ50Z5qWOBkZOYQ_Z2ZGhWDK";
-let secret, state, revision, channel, client, connectedTopic;
-let generation = 0, reading = false, saving = false, live = false, draft = null;
+// 表示モードを一つだけ保持し、検索・棚・全件・不足の条件が意図せず重ならないようにします。
+let view = "home", shelfId = "", imageJob = 0, encoding = false;
 const main = document.querySelector("main");
 const notice = message => { el("notice").textContent = message; };
 function status(message) {
@@ -213,6 +237,12 @@ function subscribe(topic) {
 function accept(data) {
   if (!state || data.revision > revision) {
     state = data.doc;
+    // 旧版の倉庫には新しいキーがありません。読み込み時はメモリ内だけで既定値を補います。
+    state.staff ??= ["管理者","スタッフA","スタッフB"];
+    state.image ??= "";
+    state.pins ??= {};
+    el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(name => new Option(name,name)));
+    el("operator").value = state.staff.includes(preferredActor) ? preferredActor : "";
     // サーバーが日時の新しい順に返す履歴を、安全なテキストとして表示します。
     el("history").replaceChildren();
     for (const event of data.history) {
@@ -255,7 +285,16 @@ function join(event) {
   reading = live = false;
   secret = el("secret").value.trim() || "demo-warehouse";
   for (const id of ["map","results","shelves","levels","marks","count","location","level"]) el(id).replaceChildren();
-  shortageOnly = false;
+  view="home";
+  shelfId="";
+  imageJob++;
+  encoding=false;
+  el("upload").value="";
+  el("preview").replaceChildren();
+  el("placement").hidden=true;
+  el("staff").value="";
+  el("unplaced").replaceChildren();
+  el("operator").replaceChildren(new Option("担当者を選択",""));
   el("history").replaceChildren();
   el("entry").reset();
   el("query").value = "";
@@ -275,7 +314,7 @@ async function save(next, detail, success) {
   if (saving || main.inert) return;
   const actor = el("operator").value.trim();
   if (!actor) {
-    notice("更新する前に担当者名を入力してください。");
+    notice("更新する前に名簿から担当者を選んでください。");
     el("operator").focus();
     return;
   }
@@ -328,45 +367,88 @@ function render() {
   // 同じ商品でも保管位置ごとに発注点を持ちます。旧データの未設定値には1を使います。
   const low = row => row.qty <= (row.minimum ?? 1);
   const shortages = state.rows.filter(low);
-  el("shortage").textContent = "⚠️ 不足在庫（発注が必要）："+shortages.length+"件";
-  el("shortage").setAttribute("aria-pressed",String(shortageOnly));
-  const rows = (shortageOnly ? shortages : state.rows).filter(row => normalize(row.name).includes(query));
-  // 通路は棚リストの中央に置きます。検索中は一致する段だけを表示します。
-  const map = el("map");
-  map.replaceChildren(node("div",state.marks[0],"landmark"));
+  if (view==="shelf" && !state.shelves.some(shelf => shelf.id===shelfId)) view="home";
+  el("shortage").textContent = "⚠️ 要発注（不足）"+shortages.length+"件";
+  el("shortage").setAttribute("aria-pressed",String(view==="low"));
+  el("all").setAttribute("aria-pressed",String(view==="all"));
+  const matching = state.rows.filter(row => normalize(row.name).includes(query));
+  let rows = [];
+  if (view==="search") rows=matching;
+  if (view==="all") rows=state.rows;
+  if (view==="low") rows=shortages;
+  if (view==="shelf") rows=state.rows.filter(row => row.shelf===shelfId);
+  // 地図は検索語に一致する棚を強調。棚タップ後は検索を解除してその棚の全商品を見せます。
+  const map=el("map"), unplaced=el("unplaced");
+  map.replaceChildren();
+  unplaced.replaceChildren();
+  map.classList.toggle("photo",Boolean(state.image));
+  const surface = state.image ? imageSurface(map,state.image) : map;
+  if (!state.image) map.append(node("div",state.marks[0],"landmark"));
   state.shelves.forEach((shelf,index) => {
-    const found = rows.filter(row => row.shelf === shelf.id && (row.qty > 0 || query || shortageOnly));
-    const cell = node("div",shelf.name,"shelf" + (found.length ? (query ? " hit" : " occupied") : ""));
-    for (const level of state.levels) {
-      if (found.some(row => row.level === level.id)) cell.append(node("small","（"+level.name+"）"));
+    const found = matching.filter(row => row.shelf===shelf.id && (query || row.qty>0));
+    const point = state.pins[shelf.id];
+    const pinned = state.image && point;
+    const button=node("button",shelf.name,pinned ? "pin" : "shelf");
+    button.classList.toggle("hit",Boolean(query && found.length));
+    button.classList.toggle("occupied",Boolean(!query && found.length && !pinned));
+    button.classList.toggle("selected",view==="shelf" && shelf.id===shelfId);
+    button.onclick=() => switchView("shelf",shelf.id);
+    if (!state.image) {
+      for (const level of state.levels) if (found.some(row => row.level===level.id)) button.append(node("small","（"+level.name+"）"));
     }
-    map.append(cell);
-    if (index+1 === Math.ceil(state.shelves.length/2)) map.append(node("div",state.marks[1],"landmark aisle"));
+    if (pinned) placePin(button,point);
+    // 未配置の棚にも到達できるよう、画像の下にその棚のボタンを置きます。
+    if (state.image && !pinned) {
+      if (!unplaced.childElementCount) unplaced.append(node("small","ピン未配置の棚"));
+      unplaced.append(button);
+    } else surface.append(button);
+    if (!state.image && index+1===Math.ceil(state.shelves.length/2)) map.append(node("div",state.marks[1],"landmark aisle"));
   });
-  map.append(node("div",state.marks[2],"landmark"));
-  el("count").textContent = (shortageOnly ? "不足在庫" : query ? "検索結果" : "全在庫") + " · " + rows.length + "件";
-  const results = el("results");
+  if (!state.image) map.append(node("div",state.marks[2],"landmark"));
+  const results=el("results");
   results.replaceChildren();
-  if (!rows.length) results.textContent = query || shortageOnly ? "該当する在庫はありません。" : "在庫はまだありません。";
+  for (const id of ["results","count","export"]) el(id).hidden=view==="home";
+  if (view==="home") return;
+  const title=view==="shelf" ? labelOf("shelves",shelfId) : {all:"全在庫",low:"不足在庫",search:"検索結果"}[view];
+  el("count").textContent=title+" · "+rows.length+"件";
+  if (!rows.length) results.textContent="該当する在庫はありません。";
   for (const row of rows) {
     const item = node("article","",row.qty===0 ? "sold" : "");
     item.append(node("strong",row.name),node("span",place(row)+" ／ 残り "+row.qty+"個"+(row.qty===0?"（在庫切れ）":"")));
     if (low(row)) item.append(node("strong","要発注（不足）","badge"));
     const actions = node("div","","actions");
-    for (const [label,mode] of [["1個取り出す","one"],["数量変更","adjust"],["+1（再入庫）","restock"],["数量を指定して追加","add"],["発注点："+(row.minimum??1),"minimum"],["削除","delete"]]) {
-      const button = node("button",label,mode==="delete"?"minor":"");
-      button.disabled = mode==="one" && row.qty===0;
-      button.onclick = () => adjust(row,mode);
-      actions.append(button);
+    const primary=node("button",row.qty===0 ? "+1 再入庫" : "1個取り出す（-1）","primary");
+    primary.onclick=() => adjust(row,row.qty===0 ? "restock" : "one");
+    const edit=node("button","編集","edit");
+    const menu=node("div","","actions more");
+    menu.hidden=true;
+    edit.setAttribute("aria-expanded","false");
+    edit.onclick=() => { menu.hidden=!menu.hidden; edit.setAttribute("aria-expanded",String(!menu.hidden)); };
+    // 通常操作を1つに絞り、訂正や完全削除は明示的に編集を開いたときだけ表示します。
+    for (const [label,mode] of [["まとめて出庫","bulk"],["数量指定して追加","add"],["数量を訂正","adjust"],["発注点を変更（"+(row.minimum??1)+"）","minimum"],["完全削除","delete"]]) {
+      const button=node("button",label,mode==="delete"?"minor":"");
+      button.onclick=() => adjust(row,mode);
+      menu.append(button);
     }
-    item.append(actions);
+    actions.append(primary,edit);
+    item.append(actions,menu);
     results.append(item);
   }
 }
 function place(row) { return labelOf("shelves",row.shelf)+"（"+labelOf("levels",row.level)+"）"; }
-// 不足一覧を押した時は検索文字を消し、全棚から発注対象を一度で確認できます。
-el("shortage").onclick = () => { shortageOnly = !shortageOnly; el("query").value=""; render(); };
-el("query").oninput = () => { if (state) render(); };
+function switchView(mode,id="") {
+  view=mode;
+  shelfId=id;
+  el("query").value="";
+  render();
+  if (mode==="shelf") el("count").scrollIntoView({block:"nearest"});
+}
+el("shortage").onclick=() => switchView(view==="low"?"home":"low");
+el("all").onclick=() => switchView(view==="all"?"home":"all");
+el("query").oninput=() => {
+  view=normalize(el("query").value) ? "search" : "home";
+  if (state) render();
+};
 // 増減は複製上で計算し、その計算に使った更新番号と一緒に送信します。
 const same = (a,b) => a.name===b.name && a.shelf===b.shelf && a.level===b.level;
 el("entry").onsubmit = event => {
@@ -396,9 +478,9 @@ function adjust(row,mode) {
     return save(next,title+"を削除（残数 "+row.qty+"個、発注点 "+(row.minimum??1)+"）",() => notice("商品を削除しました。"));
   }
   let qty = mode==="restock" ? row.qty+1 : row.qty-1;
-  if (mode==="add" || mode==="minimum") {
+  if (mode==="add" || mode==="bulk" || mode==="minimum") {
     const minimum = mode==="minimum";
-    const raw = prompt(minimum ? "最低在庫数を入力してください。" : "追加する数量を入力してください。",String(minimum ? row.minimum??1 : 1));
+    const raw = prompt(minimum ? "最低在庫数を入力してください。" : mode==="bulk" ? "出庫する数量を入力してください。" : "追加する数量を入力してください。",String(minimum ? row.minimum??1 : 1));
     if (raw===null) return;
     const value = Number(raw);
     if (!/^\d{1,9}$/.test(raw.trim()) || (!minimum && value===0)) return notice("有効な整数を入力してください。");
@@ -407,7 +489,7 @@ function adjust(row,mode) {
       next.rows[index].minimum=value;
       return save(next,title+"の発注点を変更（"+(row.minimum??1)+" → "+value+"）",() => notice("発注点を更新しました。"));
     }
-    qty = row.qty+value;
+    qty = mode==="bulk" ? row.qty-value : row.qty+value;
   }
   if (mode === "adjust") {
     // マイナス入力はまとめ出庫、0以上なら棚卸し後の実数への変更です。
@@ -426,14 +508,97 @@ function adjust(row,mode) {
 }
 // 設定は保存ボタンを押すまで下書きに置きます。別端末による設定変更を検知するため、
 // 編集開始時の設定も控えます。在庫数量だけが変化した場合はそのまま編集を続けられます。
+// 画像本体とピンの親要素を共通化し、設定画面と検索画面で同じ比率を保ちます。
+function imageSurface(parent,src) {
+  const surface=node("div","","plan"), image=new Image();
+  image.alt="倉庫の見取り図";
+  image.src=src;
+  surface.append(image);
+  parent.append(surface);
+  return surface;
+}
+function placePin(button,point) {
+  button.style.left=point.x+"%";
+  button.style.top=point.y+"%";
+}
+function drawPlacement() {
+  const config=draft.values;
+  el("placement").hidden=!config.image;
+  el("preview").replaceChildren();
+  if (!config.image) return;
+  const select=el("pinShelf"), previous=select.value;
+  select.replaceChildren(...config.shelves.map(shelf => new Option(shelf.name || "名前未入力",shelf.id)));
+  if (config.shelves.some(shelf => shelf.id===previous)) select.value=previous;
+  const surface=imageSurface(el("preview"),config.image);
+  for (const shelf of config.shelves) {
+    if (!config.pins[shelf.id]) continue;
+    const pin=node("span",shelf.name,"pin");
+    placePin(pin,config.pins[shelf.id]);
+    surface.append(pin);
+  }
+  // 指先の画面座標から画像左上を引き、幅・高さで割って百分率として保存します。
+  surface.onclick=event => {
+    const rect=surface.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const percent=(offset,size) => Math.max(0,Math.min(100,Math.round(offset/size*10000)/100));
+    config.pins[select.value]={x:percent(event.clientX-rect.left,rect.width),y:percent(event.clientY-rect.top,rect.height)};
+    drawPlacement();
+  };
+}
+el("staff").oninput=() => { draft.values.staff=el("staff").value.split("\n"); };
+el("removeImage").onclick=() => {
+  imageJob++;
+  encoding=false;
+  draft.values.image="";
+  draft.values.pins={};
+  el("upload").value="";
+  drawPlacement();
+};
+el("upload").onchange=async () => {
+  const file=el("upload").files[0];
+  if (!file) return;
+  const job=++imageJob, editing=draft;
+  const url=URL.createObjectURL(file);
+  encoding=true;
+  try {
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw Error("PNG・JPEG・WebPを選択してください。");
+    const source=new Image();
+    source.src=url;
+    await source.decode();
+    // 元画像を端末内で縮小し、透過部分を白にしてJPEG化します。縦長画像の高さにも上限を設けます。
+    const scale=Math.min(1,800/source.naturalWidth,1600/source.naturalHeight);
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(source.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(source.naturalHeight*scale));
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="white";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const compressed=canvas.toDataURL("image/jpeg",0.74);
+    if (!compressed.startsWith("data:image/jpeg;") || compressed.length>1200000) throw Error("画像を小さくして選び直してください。");
+    if (job!==imageJob || editing!==draft) return;
+    draft.values.image=compressed;
+    // 別の図面に古い座標を重ねて誤案内しないよう、新しい画像では再配置します。
+    draft.values.pins={};
+    drawPlacement();
+    notice("画像を読み込みました。棚ピンを配置して設定を保存してください。");
+  } catch (error) {
+    if (job===imageJob) notice("画像を読み込めません。 "+error.message);
+  } finally {
+    URL.revokeObjectURL(url);
+    if (job===imageJob) { encoding=false; el("upload").value=""; }
+  }
+};
 function configuration() {
-  return {shelves:state.shelves,levels:state.levels,marks:state.marks};
+  return {shelves:state.shelves,levels:state.levels,marks:state.marks,staff:state.staff,image:state.image,pins:state.pins};
 }
 function editSettings() {
   draft = {base:JSON.stringify(configuration()), values:structuredClone(configuration())};
   drawSettings();
 }
 function drawSettings() {
+  el("staff").value=draft.values.staff.join("\n");
+  drawPlacement();
   for (const group of ["shelves","levels"]) {
     const box = el(group);
     box.replaceChildren();
@@ -443,13 +608,14 @@ function drawSettings() {
       input.required = true;
       input.maxLength = 80;
       input.value = item.name;
-      input.oninput = () => { item.name = input.value; };
+      input.oninput = () => { item.name = input.value; if (group==="shelves") drawPlacement(); };
       const remove = node("button","削除");
       remove.type = "button";
       remove.onclick = () => {
         const field = group==="shelves" ? "shelf" : "level";
         if (state.rows.some(row => row[field]===item.id)) return notice("在庫がある保管位置は削除できません。");
         if (draft.values[group].length===1) return notice("棚・段はそれぞれ1つ以上必要です。");
+        if (group==="shelves") delete draft.values.pins[item.id];
         draft.values[group].splice(index,1);
         drawSettings();
       };
@@ -490,6 +656,7 @@ for (const [button,group] of [["newShelf","shelves"],["newLevel","levels"]]) {
 }
 el("settings").onsubmit = event => {
   event.preventDefault();
+  if (encoding) return notice("画像の圧縮が終わってから保存してください。");
   if (draft.base !== JSON.stringify(configuration())) {
     editSettings();
     return notice("他端末で設定が変更されました。最新の設定を表示しましたので、編集し直してください。");
@@ -500,16 +667,21 @@ el("settings").onsubmit = event => {
     const names = values[group].map(item => item.name);
     if (names.includes("") || new Set(names).size !== names.length) return notice("空欄と同じリスト内の重複名を確認してください。");
   }
+  values.staff=values.staff.map(name => name.trim()).filter(Boolean);
+  if (!values.staff.length || new Set(values.staff).size!==values.staff.length || values.staff.some(name => name.length>60))
+    return notice("名簿には重複しない60文字以内の名前を1人以上登録してください。");
   values.marks = values.marks.map(name => name.trim());
   if (values.marks.includes("")) return notice("目印の名前を入力してください。");
   // 最新の在庫行を引き継ぎ、設定だけを差し替えます。
   // 変更前後の名前と並びを残し、元の配置を履歴から確認できるようにします。
   const changes = [];
-  for (const [group,title] of [["shelves","棚"],["levels","段"],["marks","目印"]]) {
+  for (const [group,title] of [["shelves","棚"],["levels","段"],["marks","目印"],["staff","名簿"]]) {
     if (JSON.stringify(state[group])===JSON.stringify(values[group])) continue;
     const names = list => list.map(item => item.name ?? item).join("、");
     changes.push(title+"："+names(state[group])+" → "+names(values[group]));
   }
+  if (values.image!==state.image) changes.push(values.image?"見取り図画像を更新":"見取り図をマス目に変更");
+  if (JSON.stringify(values.pins)!==JSON.stringify(state.pins)) changes.push("棚ピンの配置を変更");
   if (!changes.length) return notice("設定に変更はありません。");
   save({...state,...values},"棚の設定変更 ／ "+changes.join(" ／ "),() => {editSettings(); notice("倉庫の設定を保存しました。");});
 };
