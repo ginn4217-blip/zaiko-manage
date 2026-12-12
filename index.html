@@ -83,31 +83,98 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 #map .editing,#unplaced .editing {outline:3px solid #1465c0;z-index:3;animation:editpulse 1.4s infinite}
 @keyframes editpulse {50% {outline-color:#76baff}}
 @media(prefers-reduced-motion:reduce){#map .pick,#unplaced .pick,#map .editing,#unplaced .editing {animation:none}}
+
+/* 共通の配色と余白。地図の座標系・在庫状態クラス・非表示属性は従来の機能を使います。 */
+:root {--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--blue:#2563eb;--paper:#fff;--bg:#f8fafc;--shadow:0 4px 12px rgba(15,23,42,.05)}
+body {margin:0;max-width:none;background:var(--bg);color:var(--ink);font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.6}
+header {background:none;color:inherit;padding:0;border:0}
+.mast {background:var(--ink);color:white}
+.mast-inner,nav,.toolbar,main {width:min(100%,900px);margin-inline:auto;padding-inline:clamp(12px,4vw,32px)}
+.mast-inner {padding-block:16px 10px}
+.brand-row,.status-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1 {display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(15px,2.7vw,22px);line-height:1.4;letter-spacing:-.035em}
+.brand-symbol {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#2563eb;font:700 24px/1 sans-serif}
+.switcher {position:relative;flex:none}
+.switcher summary {list-style:none;cursor:pointer;font-size:13px;font-weight:650;color:#e2e8f0;border:1px solid #475569;background:#1e293b;padding:8px 10px;border-radius:8px}
+.switcher summary::-webkit-details-marker {display:none}
+.switch-panel {position:absolute;z-index:10;right:0;top:calc(100% + 6px);width:min(310px,calc(100vw - 24px));padding:18px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);box-shadow:0 12px 32px #0f172a24}
+#join {display:grid} #join button {background:var(--blue);color:white}
+.status-row {margin-top:12px;justify-content:flex-start;padding-top:10px;border-top:1px solid #334155}
+.operator {display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-size:12px;color:#cbd5e1;min-width:0}
+#operator {background:#1e293b;color:white;border:1px solid #475569;width:clamp(100px,26vw,180px);margin:0;font-size:14px;min-height:36px;padding:4px 6px}
+#sync {font-size:12px;color:#dbeafe;margin:0;overflow-wrap:anywhere}
+#connected {color:#cbd5e1;font-size:11px;margin:6px 0 0;overflow-wrap:anywhere}
+.nav-shell {background:white;border-bottom:1px solid var(--line)}
+nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav button {display:flex;justify-content:center;align-items:center;gap:6px;background:white;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;font-size:14px;min-height:52px;padding:6px}
+nav button[aria-pressed="true"] {background:#eff6ff;color:#1d4ed8;border-bottom-color:var(--blue)}
+.toolbar {padding-block:10px 6px}.toolbar .actions {justify-content:flex-end;gap:6px}
+.toolbar button {background:white;color:var(--muted);border:1px solid var(--line);min-height:34px;padding:4px 10px;font-size:12px}
+main {padding-top:4px;padding-bottom:40px}
+section,#cart {background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:clamp(16px,3.4vw,32px)}
+h2 {display:flex;align-items:center;gap:10px;font-size:clamp(20px,3vw,26px);letter-spacing:-.035em;margin:0 0 18px}
+.section-icon {display:grid;place-items:center;background:#eff6ff;border-radius:10px;width:38px;height:38px;font-size:18px}
+h3 {font-size:16px;color:#1e293b;margin:22px 0 10px} p {overflow-wrap:anywhere}
+label {font-size:14px;color:var(--muted)}
+input,select,textarea,#secret {font:inherit;font-size:16px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+button {background:var(--blue);color:white;border-radius:8px;font-weight:650;font-size:14px}
+button:disabled {opacity:.5;cursor:default}
+:where(button,input,select,textarea,summary):focus-visible {outline:3px solid #60a5fa;outline-offset:2px}
+button:not(:disabled):hover,summary:hover {filter:brightness(.97)}
+#map:not(.photo) {background-color:#f8fafc;background-image:radial-gradient(#cbd5e1 .8px,transparent .8px);background-size:12px 12px;border:1px solid var(--line);border-radius:12px;gap:10px;padding:14px}
+.landmark {font-size:12px;color:#475569}.aisle {color:#64748b;border-color:#cbd5e1;background:#f1f5f9}
+.shelf {background:white;border:1px solid var(--line);color:var(--ink);box-shadow:0 2px 5px #0f172a0c;border-radius:7px}
+.shelf.hit {background:#b91c36;color:white}
+#legend {display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:12px;margin-top:12px}
+#legend span {display:inline-flex;align-items:center;gap:5px}
+#legend span:before {content:"";width:9px;height:9px;border-radius:3px}
+.key-stock:before {background:#9ac49a}.key-empty:before {background:#cbd5e1}.key-low:before {border:2px solid #c2600a}
+.filters {padding-top:14px;border-top:1px solid var(--line)} #all[aria-pressed="true"] {outline-color:#93c5fd}
+#export,.edit,#historyCsv,#newShelf,#newLevel {background:white;color:#334155;border:1px solid var(--line)}
+#pinTools,.more {background:#f1f5f9;border-radius:10px}.sold {background:#f8fafc;color:var(--muted)}
+#results article,#history article,#members article,#cartList article {border-color:var(--line);padding-block:16px}
+#history small {color:#64748b} .minor {background:#fff;color:#9f1239}
+#settings h3 {border-top:1px solid var(--line);padding-top:16px}
+#settingsPage>p,#historyPage>p {color:var(--muted);font-size:14px}
+#notice {z-index:4;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;box-shadow:var(--shadow);padding:10px 14px}
+@media(max-width:560px){
+  nav {padding-inline:4px;gap:0}nav button {flex-direction:column;gap:1px;font-size:11px;min-height:49px}
+  nav button span {font-size:15px}.brand-symbol {width:27px;height:27px;font-size:19px}
+  .brand-row,h1 {gap:6px}.switcher summary {padding:8px 6px;font-size:12px}
+  .status-row {gap:8px}.filters button {min-width:0}#map:not(.photo) {gap:6px;padding:9px}
+}
 </style>
 </head>
 <body>
-<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p id="connected" role="status"></p><p role="status" id="sync">同期中...</p><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div><h1>倉庫在庫<br>ロケーション検索</h1>
-<nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="teamTab">スタッフ</button><button id="settingsTab">設定</button><button id="historyTab">履歴</button></nav></header>
+<header>
+<div class="mast"><div class="mast-inner">
+<div class="brand-row"><h1><span class="brand-symbol" aria-hidden="true">▦</span>倉庫在庫ロケーション検索</h1>
+<!-- detailsは標準の開閉部品です。キーボードでも使え、接続処理には変更を加えません。 -->
+<details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
+<div class="status-row"><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p></div>
+<p id="connected" role="status"></p></div></div>
+<div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true">🔍</span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true">📦</span>在庫登録</button><button id="teamTab"><span aria-hidden="true">👥</span>スタッフ</button><button id="settingsTab"><span aria-hidden="true">⚙️</span>設定</button><button id="historyTab"><span aria-hidden="true">🕒</span>履歴</button></nav></div></header>
+<div class="toolbar"><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div></div>
 <main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
-<section id="searchPage"><h2>在庫を検索</h2>
+<section id="searchPage"><h2><span class="section-icon" aria-hidden="true">🔍</span>在庫を検索</h2>
 <label>商品名<input type="search" id="query" placeholder="商品名で検索"></label>
 <h3>棚の見取り図</h3><div id="mapTools" hidden>
 <label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
 
 <div id="pinTools" hidden><strong id="moving"></strong><p>置きたい位置をタップしてください。</p><button id="ocr">この棚の文字を画像から探す</button>
 <button id="commitPins">位置を保存</button><button id="cancelPins" class="edit">取り消す</button></div></div><div id="map"></div><div id="unplaced" class="actions"></div>
-<small id="legend">● 緑：在庫あり　● 灰：空き棚　🟠 枠：要発注</small><div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
+<small id="legend"><span class="key-stock">在庫あり</span><span class="key-empty">空き棚</span><span class="key-low">要発注</span></small><div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
 <div class="actions"><h3 id="count">検索結果</h3><button id="moveShelf" hidden></button></div><div id="results"></div>
 <button id="export">在庫データをCSVで保存</button></section>
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
-<section id="addPage" hidden><h2>在庫登録</h2><form id="entry">
+<section id="addPage" hidden><h2><span class="section-icon" aria-hidden="true">📦</span>在庫登録</h2><form id="entry">
 <label>商品名<input id="product" required placeholder="例：作業用手袋"></label>
 <div class="pair"><label>棚番号<select id="location"></select></label>
 <label>段数<select id="level" required><option value="">選択</option></select></label></div>
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
 <label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><button>在庫を保存</button></form></section>
-<section id="settingsPage" hidden><h2>倉庫の設定</h2><form id="settings">
+<section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true">⚙️</span>倉庫の設定</h2><form id="settings">
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
 <div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
 <h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
@@ -116,8 +183,8 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 <p>同じ商品・棚・段の数量はCSVの値に更新します。ファイルにない在庫はそのまま残ります。</p>
 <button id="sampleCsv" class="edit">サンプルCSVを保存</button><label>取込ファイル（UTF-8）<input type="file" id="importFile" accept=".csv,text/csv"></label>
 <button id="importCsv">内容を確認して取り込む</button></section>
-<section id="teamPage" hidden><h2>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
-<section id="historyPage" hidden><h2>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><p id="notice" role="status"></p></main>
+<section id="teamPage" hidden><h2><span class="section-icon" aria-hidden="true">👥</span>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
+<section id="historyPage" hidden><h2><span class="section-icon" aria-hidden="true">🕒</span>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><p id="notice" role="status"></p></main>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
      SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
 <script id="schema" type="text/plain">
