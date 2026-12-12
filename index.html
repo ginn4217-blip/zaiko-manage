@@ -74,9 +74,7 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 #map .pin {font-size:11px;min-height:24px;min-width:24px;line-height:1.15;padding:3px 5px;max-width:45%;border-width:1px}
 #preview {cursor:default} #members article {display:flex} #lock[aria-pressed="false"] {background:#84551c}
 /* 稼働色は在庫数、オレンジ枠は発注点に対応。点滅を減らす端末でも赤色を維持します。 */
-.scanline {display:flex;gap:8px;align-items:center}.scanline label {min-width:0;flex:1}.scanline button {flex:none}
 #cart {margin-bottom:12px;background:white;border-radius:12px;padding:8px} #cartBar {width:100%}
-#camera {width:min(92vw,430px);border:0;border-radius:15px} #reader {width:100%;margin-bottom:12px}
 #map .stock,#unplaced .stock {background:#d4ebd2;color:#123e26}
 #map .vacant,#unplaced .vacant {background:#e0e2e3;color:#42484b}
 #map .reorder,#unplaced .reorder {outline:3px solid #c2600a;outline-offset:-2px}
@@ -88,12 +86,12 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 </style>
 </head>
 <body>
-<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p id="connected" role="status"></p><p role="status" id="sync">同期中...</p><h1>倉庫在庫<br>ロケーション検索</h1>
+<header><form id="join"><label>倉庫ID（合言葉）<input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p id="connected" role="status"></p><p role="status" id="sync">同期中...</p><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div><h1>倉庫在庫<br>ロケーション検索</h1>
 <nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true">検索・出庫</button><button id="addTab" aria-pressed="false">在庫登録</button><button id="teamTab">スタッフ</button><button id="settingsTab">設定</button><button id="historyTab">履歴</button></nav></header>
 <main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2>在庫を検索</h2>
-<div class="scanline"><label>商品名・バーコード<input type="search" id="query" placeholder="商品名またはコード"></label><button id="scanSearch">📷 カメラ読取</button></div>
+<label>商品名<input type="search" id="query" placeholder="商品名で検索"></label>
 <h3>棚の見取り図</h3><div id="mapTools" hidden>
 <label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
 
@@ -105,7 +103,6 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
 <section id="addPage" hidden><h2>在庫登録</h2><form id="entry">
 <label>商品名<input id="product" required placeholder="例：作業用手袋"></label>
-<div class="scanline"><label>バーコード（任意）<input id="code" maxlength="160" placeholder="例：4901234567894"></label><button type="button" id="scanEntry">📷 カメラ読取</button></div>
 <div class="pair"><label>棚番号<select id="location"></select></label>
 <label>段数<select id="level" required><option value="">選択</option></select></label></div>
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
@@ -115,9 +112,12 @@ textarea {display:block;width:100%;font:inherit;padding:8px;border:1px solid #83
 <div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
 <h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
 <h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
-<h3>目印の名前</h3><div id="marks"></div><button>設定を保存</button></form></section>
+<h3>目印の名前</h3><div id="marks"></div><button>設定を保存</button></form><h3>在庫CSVの一括インポート</h3>
+<p>同じ商品・棚・段の数量はCSVの値に更新します。ファイルにない在庫はそのまま残ります。</p>
+<button id="sampleCsv" class="edit">サンプルCSVを保存</button><label>取込ファイル（UTF-8）<input type="file" id="importFile" accept=".csv,text/csv"></label>
+<button id="importCsv">内容を確認して取り込む</button></section>
 <section id="teamPage" hidden><h2>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
-<section id="historyPage" hidden><h2>操作履歴</h2><p>最新50件</p><div id="history"></div></section><p id="notice" role="status"></p></main><dialog id="camera"><h2>カメラ読取</h2><p id="scanStatus" role="status"></p><div id="reader"></div><button id="closeScan">閉じる</button></dialog>
+<section id="historyPage" hidden><h2>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><p id="notice" role="status"></p></main>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
      SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
 <script id="schema" type="text/plain">
@@ -191,7 +191,7 @@ begin
   end if;
   return jsonb_build_object('doc',room.doc,'revision',room.revision,'topic',room.topic,
     'history',(select coalesce(jsonb_agg(to_jsonb(e) order by e.seq desc),'[]'::jsonb) from
-    (select seq,moment,actor,detail from warehouse_private.events where room_key=room.secret_hash order by seq desc limit 50) e));
+    (select seq,moment,actor,detail from warehouse_private.events where room_key=room.secret_hash order by seq desc limit 300) e));
 end $$;
 revoke all on function public.warehouse_sync_v2(text,bigint,jsonb,text,text) from public;
 grant execute on function public.warehouse_sync_v2(text,bigint,jsonb,text,text) to anon,authenticated;
@@ -255,8 +255,20 @@ function subscribe(topic) {
     });
 }
 // 返信順が前後しても古い版を表示しません。設定を編集中の下書きも維持します。
-function accept(data) {
+// 2本のスタックには操作前の倉庫データだけを保存します。監査履歴は巻き戻しません。
+const undoStates=[], redoStates=[];
+let events=[];
+function stackButtons() {
+  el("undo").disabled=saving || main.inert || !undoStates.length;
+  el("redo").disabled=saving || main.inert || !redoStates.length;
+}
+function accept(data,ownWrite=false) {
   if (!state || data.revision > revision) {
+    if (state && !ownWrite) {
+      // 別端末の版を受信した後は、以前の全体スナップショットで上書きできないようにします。
+      undoStates.length=redoStates.length=0;
+    }
+    events=data.history;
     state = data.doc;
     // 旧版の倉庫には新しいキーがありません。読み込み時はメモリ内だけで既定値を補います。
     state.staff ??= ["管理者","スタッフA","スタッフB"];
@@ -284,7 +296,8 @@ function accept(data) {
     render();
     if (!draft && !el("settingsPage").hidden) editSettings();
   }
-  main.inert = false;
+  main.inert = saving;
+  stackButtons();
 }
 async function refresh() {
   if (reading || saving || document.hidden) return;
@@ -293,7 +306,7 @@ async function refresh() {
   status("同期中...");
   try {
     const data = await request();
-    if (current !== generation) return;
+    if (current !== generation || saving) return;
     const first = !state;
     accept(data);
     if (first) {
@@ -306,6 +319,7 @@ async function refresh() {
   } catch (error) {
     if (current === generation) {
       main.inert = true;
+      stackButtons();
       status("接続エラー ｜ " + error.message + "（再接続できます）");
     }
   } finally { if (current === generation) reading = false; }
@@ -319,6 +333,9 @@ function join(event) {
   picks=[];
   el("cart").hidden=true;
   el("cartList").hidden=true;
+  undoStates.length=redoStates.length=events.length=0;
+  el("importFile").value="";
+  stackButtons();
   generation++;
   el("connected").textContent="";
   if (channel) client.removeChannel(channel).catch(() => {});
@@ -360,18 +377,28 @@ function requireOperator() {
   el("operator").focus({preventScroll:true});
   return false;
 }
-async function save(next, detail, success, initialRegistration=false) {
+async function save(next, detail, success, initialRegistration=false, direction="edit") {
   if (saving || main.inert) return;
   // 初回のスタッフ追加だけは、担当者がまだ決まっていないため管理者名で記録できます。
   if (!initialRegistration && !requireOperator()) return;
   const actor=el("operator").value || "管理者";
+  const before=structuredClone(state);
   saving = true;
+  stackButtons();
   main.inert = true;
   el("join").querySelector("button").disabled = true;
   status("同期中...");
   try {
     const data = await request({p_revision:revision,p_doc:next,p_actor:actor,p_detail:detail});
-    accept(data);
+    // 競合・通信エラーでは移動させません。サーバーの確定応答を受けてから履歴を進めます。
+    const destination=direction==="undo" ? redoStates : undoStates;
+    if (direction==="undo") undoStates.pop();
+    else if (direction==="redo") redoStates.pop();
+    else redoStates.length=0;
+    destination.push(before);
+    if (destination.length>10) destination.shift();
+    accept(data,true);
+    main.inert=false;
     success();
     channel?.send({type:"broadcast",event:"changed",payload:{}}).catch(() => {});
     status("同期済み");
@@ -379,9 +406,25 @@ async function save(next, detail, success, initialRegistration=false) {
     notice("保存結果を確認してください。 " + error.message);
   } finally {
     saving = false;
+    stackButtons();
     el("join").querySelector("button").disabled = false;
     refresh();
   }
+}
+// Undo/Redoも普段の保存と同じRPC・版番号・担当者を使い、他端末にも復元結果を配信します。
+for (const direction of ["undo","redo"]) {
+  el(direction).onclick=()=>{
+    const stack=direction==="undo"?undoStates:redoStates;
+    if (!stack.length || saving || main.inert) return;
+    const detail=direction==="undo"?"1つ前の状態へ元に戻す":"取り消した操作をやり直す";
+    save(structuredClone(stack.at(-1)),detail,()=>{
+      layout=null;
+      draft=null;
+      if (!el("settingsPage").hidden) editSettings();
+      render();
+      notice(detail+"：完了しました。");
+    },false,direction);
+  };
 }
 function tab(name) {
   if (name!=="search" && !leavePlacement()) return;
@@ -420,7 +463,7 @@ function render() {
   el("shortage").setAttribute("aria-pressed",String(view==="low"));
   el("all").setAttribute("aria-pressed",String(view==="all"));
   drawCart();
-  const matching = state.rows.filter(row => normalize(row.name).includes(query) || normalize(row.code || "").includes(query));
+  const matching = state.rows.filter(row => normalize(row.name).includes(query));
   let rows = [];
   if (view==="search") rows=matching;
   if (view==="all") rows=state.rows;
@@ -556,9 +599,6 @@ el("entry").onsubmit = event => {
   else next.rows.push(row);
   const target = existing || row;
   const before = existing ? target.qty-row.qty : 0;
-  // 文字列のまま保存してJANの先頭の0を保持。未入力で追加入庫した場合は既存コードを引き継ぎます。
-  const code=el("code").value.trim();
-  if (code) target.code=code;
   const oldMinimum = target.minimum ?? 1;
   target.minimum = el("minimum").value === "" ? oldMinimum : Number(el("minimum").value);
   let detail = place(row)+"の"+row.name+"を"+row.qty+"個入庫（"+before+" → "+target.qty+"個）";
@@ -754,17 +794,21 @@ function csvCell(value) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+const stockColumns=["商品名","棚番号","段数","数量","発注点"];
 function exportStock() {
-  // 検索結果ではなく保存データを読み直すので、絞り込み中でも全棚を出力できます。
-  const lines = [["商品名", "棚番号", "段数", "数量", "発注点", "バーコード"]];
-  for (const row of state.rows) lines.push([row.name, labelOf("shelves", row.shelf), labelOf("levels", row.level), row.qty, row.minimum??1,row.code??""]);
+  const lines=[stockColumns];
+  for (const row of state.rows) lines.push([row.name,labelOf("shelves",row.shelf),labelOf("levels",row.level),row.qty,row.minimum??1]);
+  downloadCsv("倉庫在庫",lines);
+}
+// 在庫・履歴・サンプルは同じ書式で作ります。CSVの引用符・BOM・改行をここで統一します。
+function downloadCsv(title,lines) {
   const csv = lines.map(fields => fields.map(csvCell).join(",")).join("\r\n") + "\r\n";
   // 先頭のBOMはExcelにUTF-8を知らせる印です。Blobはブラウザ内で作るファイルです。
   const file = new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"});
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "倉庫在庫-" + new Date().toISOString().replaceAll(":", "-") + ".csv";
+  link.download = title+"-" + new Date().toISOString().replaceAll(":", "-") + ".csv";
   document.body.append(link);
   link.click();
   link.remove();
@@ -772,6 +816,87 @@ function exportStock() {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 el("export").onclick = exportStock;
+
+el("historyCsv").onclick=()=>{
+  const lines=[["日時","担当者名","操作内容"]];
+  for (const event of events) lines.push([new Date(event.moment).toLocaleString("ja-JP",{hour12:false}),event.actor,event.detail]);
+  downloadCsv("操作履歴",lines);
+};
+el("sampleCsv").onclick=()=>downloadCsv("在庫取込サンプル",[stockColumns,["サンプル商品",state.shelves[0].name,state.levels[0].name,5,1]]);
+
+// Excelで使う引用符、引用符内の改行、二重引用符、先頭のBOMを扱う小さなCSV読取器です。
+// 閉じ忘れなどを黙って取り込まないよう、引用符の中・直後・通常の3状態を区別します。
+function parseCsv(text) {
+  const rows=[];
+  let row=[],field="",quoted=false,closed=false;
+  text=text.replace(/^\uFEFF/,"");
+  function finishRow() {
+    row.push(field);
+    if (row.length>1 || row[0]!=="") rows.push(row);
+    row=[]; field=""; closed=false;
+  }
+  for (let i=0;i<text.length;i++) {
+    const ch=text[i];
+    if (quoted) {
+      if (ch!=='"') field+=ch;
+      else if (text[i+1]==='"') {field+='"';i++;}
+      else {quoted=false;closed=true;}
+    } else if (ch===",") { row.push(field);field="";closed=false; }
+    else if (ch==="\r" || ch==="\n") {
+      if (ch==="\r" && text[i+1]==="\n") i++;
+      finishRow();
+    } else if (ch==='"' && !field && !closed) quoted=true;
+    else if (closed || ch==='"') throw Error("引用符の形式を確認してください。");
+    else field+=ch;
+  }
+  if (quoted) throw Error("引用符が閉じていません。");
+  finishRow();
+  return rows;
+}
+// ファイル全体を複製上で検証します。1行でも不正ならRPCを呼ばず、在庫を変更しません。
+function importPlan(text) {
+  const [header,...records]=parseCsv(text);
+  if (!header || !records.length) throw Error("見出しと1件以上のデータが必要です。");
+  const columns=header.map(value=>value.trim());
+  if (new Set(columns).size!==columns.length || !stockColumns.slice(0,4).every(key=>columns.includes(key))) throw Error("見出しには商品名・棚番号・段数・数量が必要です。");
+  const next=structuredClone(state),seen=new Set();
+  const key=row=>JSON.stringify([row.name,row.shelf,row.level]);
+  const existing=new Map(next.rows.map(row=>[key(row),row]));
+  let added=0,updated=0;
+  records.forEach((fields,index)=>{
+    const invalid=message=>{throw Error("データ"+(index+1)+"件目："+message);};
+    if (fields.length!==columns.length) invalid("列数が一致しません。");
+    const get=title=>(fields[columns.indexOf(title)]??"").trim().replace(/^'(?=\s*[=+@-])/,"");
+    const name=get("商品名"),shelf=state.shelves.find(s=>s.name===get("棚番号")),level=state.levels.find(l=>l.name===get("段数"));
+    if (!name || name.length>160 || !shelf || !level) invalid("商品名と登録済みの棚名・段名を確認してください。");
+    const quantity=get("数量"),minimum=get("発注点");
+    const integer=/^(0|[1-9]\d{0,8})$/;
+    if (!integer.test(quantity) || (minimum && !integer.test(minimum))) invalid("数量・発注点は0から999999999までの整数です。");
+    const position={name,shelf:shelf.id,level:level.id},id=key(position);
+    if (seen.has(id)) invalid("同じ商品・棚・段が重複しています。");
+    seen.add(id);
+    const old=existing.get(id);
+    const qty=Number(quantity), threshold=minimum==="" ? old?.minimum??1 : Number(minimum);
+    if (!old) {next.rows.push({...position,qty,minimum:threshold});added++;}
+    else if (old.qty!==qty || (old.minimum??1)!==threshold) {old.qty=qty;old.minimum=threshold;updated++;}
+  });
+  return {next,added,updated};
+}
+el("importCsv").onclick=async()=>{
+  if (!requireOperator()) return;
+  const file=el("importFile").files[0], warehouse=generation;
+  if (!file) return notice("取込ファイルを選んでください。");
+  try {
+    if (file.size>4000000) throw Error("ファイルは4MB以内に分けてください。");
+    const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    if (warehouse!==generation || main.inert || saving) return;
+    const {next,added,updated}=importPlan(text);
+    if (!added && !updated) return notice("現在庫と同じ内容です。変更はありません。");
+    const detail="在庫CSV一括取込（新規 "+added+"件、更新 "+updated+"件）";
+    if (!confirm(detail+"を実行しますか？ 数量はCSVの値に置き換わります。")) return;
+    await save(next,detail,()=>{el("importFile").value="";notice(detail+"を保存しました。");});
+  } catch(error) {notice("取込できません。"+error.message);}
+};
 
 // ロックが標準状態です。編集中のみ座標の複製を持ち、保存前は他端末に通知しません。
 let layout=null, ocrBusy=false;
@@ -952,80 +1077,6 @@ function drawCart() {
 }
 el("cartBar").onclick=()=>{el("cartList").hidden=!el("cartList").hidden;drawCart();};
 
-// 読取は入力補助です。コードを文字列で扱い、読取だけで入出庫を確定させません。
-function applyScan(raw,mode) {
-  const value=raw.trim();
-  if (!value) return;
-  const shelf=state.shelves.find(s=>s.id===value || normalize(s.name)===normalize(value));
-  if (mode==="search") {
-    if (shelf) {switchView("shelf",shelf.id);el("query").value=shelf.name;render();}
-    else {el("query").value=value;el("query").oninput();}
-  } else if (shelf) {
-    el("location").value=shelf.id;
-    notice("棚番号に "+shelf.name+" を入力しました。");
-  } else {
-    el("code").value=value;
-    const names=new Set(state.rows.filter(row=>row.code===value).map(row=>row.name));
-    if (names.size===1 && !el("product").value.trim()) el("product").value=[...names][0];
-    notice("バーコードを入力しました。商品名・棚・数量を確認してください。");
-  }
-}
-// 初回のカメラ操作時だけライブラリを取得します。失敗したら次回再試行できます。
-let readerLibrary=null,scanSession=null;
-function loadReader() {
-  if (window.Html5Qrcode) return Promise.resolve(window.Html5Qrcode);
-  if (!readerLibrary) readerLibrary=new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    const fail=()=>{clearTimeout(timer);readerLibrary=null;script.remove();reject(Error("読取ライブラリを取得できません。"));};
-    const timer=setTimeout(fail,20000);
-    script.src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
-    script.onload=()=>{clearTimeout(timer);resolve(window.Html5Qrcode);};
-    script.onerror=fail;
-    document.head.append(script);
-  });
-  return readerLibrary;
-}
-async function closeCamera() {
-  const session=scanSession;
-  if (!session) return;
-  session.closed=true;
-  el("camera").close();
-  // 許可ダイアログの途中で閉じた場合はstart完了直後に停止します。
-  if (session.starting) return;
-  try { if (session.running) await session.reader.stop(); }
-  finally { session.reader?.clear(); if (scanSession===session) scanSession=null; }
-}
-async function openCamera(mode) {
-  if (scanSession || (layout && !leavePlacement())) return;
-  if (state) render();
-  const session={closed:false,starting:true,running:false,used:false};
-  scanSession=session;
-  el("camera").showModal();
-  el("scanStatus").textContent="カメラの使用を許可し、コードを画面に映してください。";
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw Error("HTTPSで開き、カメラを使用できるブラウザでお試しください。");
-    const Reader=await loadReader();
-    if (session.closed) return;
-    session.reader=new Reader("reader",false);
-    await session.reader.start({facingMode:"environment"},{fps:8},decoded=>{
-      if (session.closed || session.used) return;
-      session.used=true;
-      applyScan(decoded,mode);
-      closeCamera();
-    },()=>{});
-    session.running=true;
-  } catch(error) {
-    if (!session.closed) el("scanStatus").textContent="カメラを起動できません。権限と通信を確認するか、閉じて手入力してください。 "+(error.message || error);
-  } finally {
-    session.starting=false;
-    if (session.closed) await closeCamera();
-  }
-}
-el("scanSearch").onclick=()=>openCamera("search");
-el("scanEntry").onclick=()=>openCamera("entry");
-el("closeScan").onclick=closeCamera;
-el("camera").oncancel=event=>{event.preventDefault();closeCamera();};
-document.addEventListener("visibilitychange",()=>{if(document.hidden && scanSession && !scanSession.closed) closeCamera();});
 // 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
 join();
 </script>
