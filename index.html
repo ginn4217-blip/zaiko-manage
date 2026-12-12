@@ -156,6 +156,11 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 #cashDialog {width:min(92vw,640px);max-height:85vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--paper)}
 #cashDialog::backdrop {background:#0f172a88} #cashDialog label {margin-top:16px} #cashDialog h2 {margin:0}
 @media(max-width:520px){.metrics {grid-template-columns:1fr}.metrics>div {grid-template-columns:1fr auto;align-items:center;padding:8px 12px}.metrics strong {grid-column:2;grid-row:1 / 3;font-size:26px}}
+/* 広い画面では依頼元情報と操作を横並びにし、小さい画面ではボタンの文言を折り返します。 */
+.request-fields,.request-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cashDialog input {min-width:0} #cashDialog summary {cursor:pointer}
+#cashDialog textarea {resize:vertical} #cashDialog #mailDraft {background:var(--bg)}
+@media(max-width:400px){.request-fields {grid-template-columns:1fr;gap:0}.request-fields label {margin-bottom:0}.request-actions button {padding-inline:6px}}
 </style>
 </head>
 <body>
@@ -208,11 +213,16 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 <div class="report-head"><h3>💰 滞留在庫の現金化・処分</h3><button id="cashAll">💰 現金化データ作成（一括）</button></div>
 <p class="scope">最後の出庫から30日以上経過した商品と、取得履歴に出庫記録がない商品を表示します。</p><div id="idleList"></div>
 <h3>👥 スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
-<p id="notice" role="status"></p></main><dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">現金化データ</h2><button class="edit" id="cashClose">閉じる</button></div>
-<p class="scope">数量は作成時の現在庫です。［ ］内を記入し、内容を確認してご利用ください。</p>
-<label>法人向け・一括査定依頼メール<textarea rows="7" id="mailDraft"></textarea></label><button id="copyMail">メール文面をコピー</button>
-<label>フリマ・ネット販売用の出品文<textarea rows="7" id="listingDraft"></textarea></label><button id="copyListing">出品文をコピー</button>
-<p role="status" id="copyResult"></p></dialog>
+<p id="notice" role="status"></p></main><dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の引き取り・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
+<form id="cashRequest">
+<label>希望プラン<select id="cashPlan"><option>①処分費0円・無料引き取り</option><option>②販売代行（売上50%還元）</option><option>③買取業者へ一括査定</option></select></label>
+<div class="request-fields"><label>会社名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
+<label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160" placeholder="例：03-1234-5678"></label>
+<label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" placeholder="受付窓口の業務用メールアドレス"></label>
+<label>依頼内容<textarea rows="8" id="mailDraft" readonly></textarea></label>
+<div class="request-actions"><button type="submit">✉️ メールソフトを開いて依頼を送信</button><button type="button" class="edit" id="copyMail">📋 依頼文をすべてコピー</button></div>
+</form><p role="status" id="copyResult"></p>
+<details><summary>ネット販売用の出品テンプレート</summary><label>出品文<textarea rows="6" id="listingDraft"></textarea></label><button class="edit" id="copyListing">出品文をコピー</button></details></dialog>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
      SupabaseのSQL Editorで一度実行し、HTMLはHTTPSで配布してください。 -->
 <script id="schema" type="text/plain">
@@ -1244,26 +1254,81 @@ function renderAnalytics() {
   }
 }
 // 品名と数量だけを在庫から転記。状態・価格など、記録されていない事実は記入欄として残します。
-function openCash(products) {
-  const lines=products.map(p=>"・"+p.name+"　"+p.qty+"個").join("\n");
-  el("mailDraft").value="件名：法人在庫の一括買取査定のお願い（"+products.length+"品目）\n\n買取ご担当者様\n\nお世話になります。下記在庫の買取査定をお願いいたします。\n\n"+lines+
-    "\n\n商品の状態・梱包：［状態、外箱の有無］\n引取場所：［市区町村］\n\n品目別の査定額、引取費用、お支払い条件をご案内いただけますでしょうか。写真等が必要でしたらお知らせください。\nよろしくお願いいたします。\n\n［会社名・担当者名・連絡先］";
-  el("listingDraft").value=products.map(p=>"商品名："+p.name+"\n販売可能数："+p.qty+"個\n出品単位：［単品／セット・個数］\n商品の説明：［用途・仕様・型番］\n状態：［未使用／中古・傷・付属品］\n販売価格：［金額］\n配送：［方法・送料負担・発送までの日数］").join("\n\n────────\n\n");
+// 導入先の受付窓口を固定する場合は、ここに実際の業務用アドレスを設定します。
+// 空欄なら利用者が依頼先を指定します。連絡先・文面はSupabaseに保存しません。
+const BUSINESS_EMAIL="";
+let cashProducts=[];
+function cashMessage() {
+  const plan=el("cashPlan").value, company=el("cashCompany").value.trim(), person=el("cashPerson").value.trim();
+  const contact=el("cashContact").value.trim();
+  const subject="滞留在庫のご依頼："+plan+"（"+cashProducts.length+"品目）";
+  const items=cashProducts.map(p=>"・"+p.name+"　"+p.qty+"個").join("\n");
+  const questions=["引き取りの可否と対象条件、集荷の日程をご案内ください。",
+    "販売代行の対象条件、精算方法と売上還元の時期をご案内ください。",
+    "品目別の査定額、引取費用とお支払い条件をご案内ください。"];
+  const body=["ご担当者様","",plan+"を希望します。下記の在庫についてご相談いたします。","",
+    "【対象在庫】",items,"",questions[el("cashPlan").selectedIndex],"",
+    "会社名："+(company||"［会社名］"),"担当者名："+(person||"［担当者名］"),
+    "折り返し先："+(contact||"［メールアドレスまたは電話番号］"),"",
+    "上記の折り返し先までご連絡をお願いいたします。"].join("\n");
+  return {subject,body,full:"件名："+subject+"\n\n"+body};
+}
+function updateCashPreview() {
+  el("mailDraft").value=cashMessage().full;
   el("copyResult").textContent="";
+}
+function openCash(products) {
+  cashProducts=products;
+  el("cashRequest").reset();
+  el("cashTo").value=BUSINESS_EMAIL;
+  el("recipientLabel").hidden=Boolean(BUSINESS_EMAIL);
+  for (const id of ["cashCompany","cashPerson","cashContact","cashTo"]) el(id).setCustomValidity("");
+  updateCashPreview();
+  el("listingDraft").value=products.map(p=>"商品名："+p.name+"\n販売可能数："+p.qty+"個\n出品単位：［単品／セット・個数］\n商品の説明：［用途・仕様・型番］\n状態：［未使用／中古・傷・付属品］\n販売価格：［金額］\n配送：［方法・送料負担・発送までの日数］").join("\n\n────────\n\n");
   el("cashDialog").showModal();
 }
 el("cashClose").onclick=()=>el("cashDialog").close();
-for (const [button,field] of [["copyMail","mailDraft"],["copyListing","listingDraft"]]) {
-  el(button).onclick=async()=>{
-    const input=el(field);
-    try {await navigator.clipboard.writeText(input.value);el("copyResult").textContent="コピーしました。";}
-    catch {
-      // クリップボードAPIが利用できない環境では、選択範囲のコピーを試みます。
-      input.focus();input.select();
-      el("copyResult").textContent=document.execCommand("copy")?"コピーしました。":"文面を選択しました。端末のコピー操作をご利用ください。";
+el("cashRequest").oninput=event=>{
+  event.target.setCustomValidity?.("");
+  updateCashPreview();
+};
+// 折り返し先はメールか電話のどちらか1つ。送信・コピー直前に同じ検証を使います。
+function validSender() {
+  for (const id of ["cashCompany","cashPerson","cashContact"]) {
+    const field=el(id),value=field.value.trim();
+    let message=value?"":"入力してください。";
+    if (id==="cashContact" && value) {
+      const normal=value.normalize("NFKC");
+      const phone=normal.replace(/[\s()（）-]/g,"");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normal) && !/^\+?\d{7,15}$/.test(phone))
+        message="メールアドレスまたは電話番号を入力してください。";
     }
-  };
+    field.setCustomValidity(message);
+    if (!field.reportValidity()) return false;
+  }
+  return true;
 }
+el("cashRequest").onsubmit=event=>{
+  event.preventDefault();
+  if (!validSender()) return;
+  const to=el("cashTo").value.trim();
+  if (!to) {el("cashTo").setCustomValidity("依頼先のメールアドレスを入力してください。");el("cashTo").reportValidity();return;}
+  const {subject,body}=cashMessage();
+  // 特殊文字や改行をURLエンコードし、メールアプリの宛先・件名・本文を別々に設定します。
+  const url="mailto:"+encodeURIComponent(to).replace("%40","@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body.replace(/\n/g,"\r\n"));
+  el("copyResult").textContent="メールアプリで内容を確認して送信してください。起動しない場合は依頼文をコピーできます。";
+  window.location.href=url;
+};
+async function copyCash(field) {
+  try {await navigator.clipboard.writeText(field.value);el("copyResult").textContent="コピーしました。";}
+  catch {
+    field.focus();field.select();
+    el("copyResult").textContent=document.execCommand("copy")?"コピーしました。":"文面を選択しました。端末のコピー操作をご利用ください。";
+  }
+}
+el("copyMail").onclick=()=>{if(validSender()){updateCashPreview();copyCash(el("mailDraft"));}};
+el("copyListing").onclick=()=>copyCash(el("listingDraft"));
+
 // 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
 join();
 </script>
