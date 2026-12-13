@@ -181,7 +181,7 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 .guide {color:#1e40af;background:#eff6ff}.caution,.access.back {background:#fff1f2;color:#9f1239}
 .access {font-weight:650;justify-self:start;background:#ecfdf5;color:#166534}
 .access.high {background:#fef3c7;color:#92400e}
-#cashTo {background:var(--bg)} #cashPlan {width:100%;min-width:0}
+ #cashPlan {width:100%;min-width:0}
 #planSummary {font-size:13px;color:#475569;margin-top:4px}
 
 /* 黒を基調に、カードと入力欄を明度差で区別します。警告・残数・選択中の棚には状態色を使います。 */
@@ -200,7 +200,7 @@ body.gated :is(header,.toolbar,main,.radar-wrap),body:not(.gated) #gate {display
 #gateMessage {margin:9px 0 22px;color:var(--muted);font-size:12px;min-height:20px}
 #gateOperator #operator {margin-top:8px;width:100%;min-height:46px;font-size:16px;padding:9px 12px}
 #startWork {width:100%;margin-top:24px;min-height:48px;font-size:15px}
-input,textarea,select,#operator,#secret,#cashTo {background:var(--field);color:var(--ink);border:1px solid var(--line);caret-color:white}
+input,textarea,select,#operator,#secret {background:var(--field);color:var(--ink);border:1px solid var(--line);caret-color:white}
 button,#join button {background:#fafafa;color:#09090b;font-weight:700;border:1px solid transparent}
 button:disabled {background:#242427;color:#909098;border-color:#303035;opacity:1;cursor:not-allowed}
 #join button,#logout,.toolbar button,.edit,#export,#newShelf,#newLevel,#historyCsv,#cashClose,#sampleCsv {background:var(--field);color:#e4e4e7;border:1px solid var(--line)}
@@ -304,7 +304,7 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 :root:not([data-theme="dark"]) .gate-card {box-shadow:0 1px 3px #09090b06,0 12px 36px #09090b09}
 :root:not([data-theme="dark"]) :is(.gate-footer,.terms-copy,#planSummary,#sync,#connected,.operator,.app-name,#history small,.landmark,#routeInfo) {color:#52525b}
 :root:not([data-theme="dark"]) :is(#join label,#gateOperator label,h3,.terms-copy h3,.gate-footer a:hover,.gate-footer button:hover) {color:#18181b}
-:root:not([data-theme="dark"]) :is(input,textarea,select,#operator,#secret,#cashTo) {color:#09090b;caret-color:#09090b;background:#fff;border:1px solid #e4e4e7}
+:root:not([data-theme="dark"]) :is(input,textarea,select,#operator,#secret) {color:#09090b;caret-color:#09090b;background:#fff;border:1px solid #e4e4e7}
 :root:not([data-theme="dark"]) button {background:#09090b;color:white;font-weight:700}
 :root:not([data-theme="dark"]) :is(#themeToggle,#logout,.toolbar button,.edit,#export,#all,#historyCsv,#newShelf,#newLevel,#cashClose,#sampleCsv,#setOrigin) {background:#fff;color:#18181b;border:1px solid var(--line)}
 :root:not([data-theme="dark"]) :is(.nav-shell,nav button) {background:white;color:#52525b}
@@ -408,6 +408,16 @@ nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
 @media(max-width:900px){nav{grid-template-columns:repeat(min(5,var(--tabs,5)),minmax(0,1fr))}}
 @media(max-width:560px){#results article{grid-template-columns:minmax(0,1fr) auto;gap:8px}#results .stock-buttons{grid-column:1/-1;justify-content:flex-end}#results .stock-buttons button{padding-inline:14px}.header-tools{flex-wrap:wrap}}
 
+/* 依頼本文は改行を保ち、長いメールアドレスもカード内で折り返します。 */
+#inbox article{display:block;padding:18px 0;overflow-wrap:anywhere;border-color:var(--line)}
+#inbox dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px;font-size:14px}
+#inbox dd{margin:0}#inbox dt,#inbox time{color:var(--muted);font-size:13px}
+#inbox details p{white-space:pre-wrap;font-size:14px}#inbox summary{cursor:pointer}
+#inbox select{width:auto;margin-left:12px}
+#inbox article label{display:flex;align-items:center}
+#cashReceipt{background:var(--bg);padding:18px;border-radius:12px}
+#cashRequest .request-actions{display:flex;flex-direction:column;gap:10px}
+#cashRequest .request-actions button{width:100%;white-space:normal;line-height:1.6;height:auto;min-height:44px}
 </style>
 </head>
 <body class="gated">
@@ -487,7 +497,8 @@ nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
 <p id="connected" role="status"></p></div></div>
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="pickingTab" aria-label="ピッキングリスト"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> <b id="pickCount">0</b></span>ピッキングリスト</button><button id="notebookTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg>連絡ノート</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="rackTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg>棚・段管理</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg> 元に戻す</button><button id="redo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-redo"/></svg> やり直す</button></div></div>
-<div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><h3>マスター管理レーダー</h3>
+<div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><div class="report-head"><h3 id="inboxHeading">受信した販売代行・査定依頼一覧</h3><button class="edit" id="reloadInbox">再読込</button></div>
+<p id="inboxMsg" role="status" class="scope"></p><div id="inbox"></div><h3>マスター管理レーダー</h3>
 <p class="scope">査定を許可した契約倉庫の現在庫を、倉庫別・数量の多い順に表示します。余剰目安は現在庫から発注点を引いた個数です。</p>
 <button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキング作業表</h2><div id="pickMap"></div>
 <div id="cart"><p id="cartBar"></p><div class="sheetHead" id="sheetHead"><span>順</span><span>棚・段 ／ 商品名</span><span>数量</span><span>完了</span></div><div id="cartList"></div></div><button id="finishAll">一括出庫を完了</button></section>
@@ -573,13 +584,14 @@ nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
 <label>保管状態<select id="editAccess"></select></label>
 <label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
 <dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の販売代行・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
+<div id="cashReceipt" role="status" hidden><strong>受付が完了しました。VER-NARD 運営事務局より折り返しご連絡いたします。</strong><p id="receiptId"></p><button class="edit" id="copyReceipt">依頼文をコピー</button></div>
 <form id="cashRequest">
 <label>希望プラン<select id="cashPlan"><option selected>① 販売代行・現金化（売上50%還元・初期費用0円）</option><option>② 法人買取・一括査定（スピード現金化）</option></select></label>
-<p id="planSummary"></p><p class="caution" id="companyHint" hidden>倉庫ID（合言葉）が入力されています。依頼文に含まれるため、送信・コピーの前に会社名への変更をおすすめします。</p><div class="request-fields"><label>会社名・倉庫名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
+<p id="planSummary"></p><p class="caution" id="companyHint" hidden>合言葉以外の会社名・倉庫名を入力してください。</p><div class="request-fields"><label>会社名・倉庫名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
 <label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160"></label>
-<label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" readonly value="vernard.office@gmail.com"></label>
+
 <label>依頼内容<textarea rows="8" id="mailDraft" readonly></textarea></label>
-<div class="request-actions"><button type="submit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mail"/></svg> メールソフトを開いて依頼を送信</button><button type="button" class="edit" id="copyMail"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"/></svg> 依頼文をすべてコピー</button></div>
+<div class="request-actions"><button type="submit" id="sendCash"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mail"/></svg> 運営事務局（VER-NARD）へ直接送信する</button><button type="button" class="edit" id="copyMail"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"/></svg> 依頼文をコピー</button></div>
 </form><p role="status" id="copyResult"></p>
 <details><summary>ネット販売用の出品テンプレート</summary><label>出品文<textarea rows="6" id="listingDraft"></textarea></label><button class="edit" id="copyListing">出品文をコピー</button></details></dialog>
 <!-- 管理者向け初期設定。下のSQLはブラウザでは実行されません。
@@ -832,7 +844,7 @@ el("operator").addEventListener("change",updateGate);
 function logout() {
   if (saving) return;
   if (!leavePlacement()) return;
-  session=null;
+  session=null;attempt=null;cashProducts=[];el("cashRequest").reset();el("listingDraft").value="";el("receiptId").textContent="";
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   el("pinField").hidden=true;
   el("loginPin").value="";
@@ -881,12 +893,16 @@ function status(message) {
 }
 // タイムアウトを設け、電波が悪くてもボタンを永久にロックしないようにします。
 async function request(extra = {},radar=false) {
+  return rpc(radar?"warehouse_master_radar_v1":"warehouse_sync_v2",radar?{p_master_secret:secret}:{p_secret:secret,...extra});
+}
+// RPCごとに必要な引数だけをPOSTし、合言葉をURLや操作履歴に含めません。
+async function rpc(method,args){
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(base + "/rest/v1/rpc/" + (radar?"warehouse_master_radar_v1":"warehouse_sync_v2"), {
+    const response = await fetch(base + "/rest/v1/rpc/" + method, {
       method:"POST", headers:{apikey:key, "Content-Type":"application/json"},
-      body:JSON.stringify(radar?{p_master_secret:secret}:{p_secret:secret, ...extra}), signal:controller.signal, cache:"no-store"
+      body:JSON.stringify(args), signal:controller.signal, cache:"no-store"
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.code === "PGRST202" ? "倉庫の更新準備が必要です。管理者にご連絡ください。" : data.message || "通信エラー");
@@ -973,7 +989,7 @@ function accept(data,ownWrite=false) {
       notice("共有された配置を読み込み、再ロックしました。");
     }
     // 表示中の集計は他端末の更新にも追従し、古い数量で作った文面は閉じます。
-    if (el("cashDialog").open) el("cashDialog").close();
+    if (el("cashDialog").open && !submitting && el("cashReceipt").hidden) el("cashDialog").close();
     if (!el("analyticsPage").hidden) renderAnalytics();
     revision = data.revision;
     render();
@@ -983,7 +999,49 @@ function accept(data,ownWrite=false) {
   stackButtons();
 }
 // 運営の一覧は通常倉庫のstateやUndo履歴に混ぜません。表示にはRPCの明示的な成功が必要です。
+// マスターの定期同期では操作中の選択欄を作り直さず、入室時と再読込時だけ一覧を取得。
+const statuses=["未対応","査定中","商談中","完了","対象外"];
+withIcon(el("inboxHeading"),"mail","受信した販売代行・査定依頼一覧");
+el("reloadInbox").onclick=loadInbox;
+async function loadInbox(){
+  const gen=generation,button=el("reloadInbox"),msg=el("inboxMsg"),list=el("inbox");
+  if(accessMode!=="master"||button.disabled)return;
+  button.disabled=true;list.inert=true;msg.textContent="受信トレイを確認中…";
+  try{
+    const rows=await rpc("warehouse_master_requests_v1",{p_master_secret:secret});
+    if(gen!==generation)return;
+    if(!Array.isArray(rows))throw Error();
+    list.replaceChildren();
+    for(const r of rows){
+      // 登録内容はHTMLとして解釈せず文字列として描画します。
+      const card=node("article",""),fields=node("dl",""),detail=node("details","");
+      for(const [key,value] of [["倉庫名",r.warehouse],["希望プラン",r.plan==="agency"?"販売代行・現金化（売上50%還元・初期費用0円）":"法人買取・一括査定（スピード現金化）"],["会社名",r.company],["担当者",r.person],["折り返し先",r.contact]])fields.append(node("dt",key),node("dd",value));
+      detail.append(node("summary","依頼内容"),node("p",r.body));
+      const label=node("label","対応状況"),select=node("select",""),result=node("small","");
+      result.setAttribute("role","status");
+      for(const st of statuses)select.add(new Option(st,st));
+      select.value=r.status;label.append(select);
+      select.onchange=async()=>{
+        if(gen!==generation||accessMode!=="master"||button.disabled)return;
+        const chosen=select.value;
+        list.inert=true;button.disabled=true;result.textContent="保存中…";
+        try{
+          const saved=await rpc("warehouse_master_update_request_v1",{p_master_secret:secret,p_id:r.id,p_status:chosen,p_version:r.version});
+          if(gen!==generation)return;
+          if(saved?.version!==r.version+1)throw Error();
+          r.status=chosen;r.version=saved.version;result.textContent="保存済み";
+        }catch{
+          select.value=r.status;select.disabled=true;result.textContent="保存結果を確認できません。再読込してください。";
+        }finally{if(gen===generation){list.inert=false;button.disabled=false;}}
+      };
+      card.append(node("time","受信　"+new Date(r.received_at).toLocaleString("ja-JP")),fields,detail,label,result);list.append(card);
+    }
+    msg.textContent=rows.length?rows.length+"件 ・ 新着順":"受信した依頼はありません。";
+  }catch{if(gen===generation){list.replaceChildren();msg.textContent="受信できません。受付用SQLの設定と接続を確認して再読込してください。";}}
+  finally{if(gen===generation){button.disabled=false;list.inert=false;}}
+}
 function clearRadar() {
+  el("inbox").replaceChildren();el("inboxMsg").textContent="";el("reloadInbox").disabled=false;
   document.body.classList.remove("master-view");
   el("radar").hidden=true;
   el("radarList").replaceChildren();
@@ -1017,7 +1075,9 @@ async function refresh() {
       const auth=await request({},true);
       if (current!==generation) return;
       if (auth.authorized===true && Array.isArray(auth.rows)) {
+        const entering=accessMode!=="master";
         accessMode="master";
+        if(entering)loadInbox();
         showRadar(auth.rows);
         if (document.body.classList.contains("gated")) enterWorkspace();
         el("connected").textContent="運営マスターとして接続中";
@@ -2229,7 +2289,7 @@ function renderAnalytics() {
   }
 }
 // 品名と数量だけを在庫から転記。状態・価格など、記録されていない事実は記入欄として残します。
-// 依頼の受付窓口は固定し、フォームでは確認だけできるようにします。
+// こちらは設定タブの不具合連絡専用。販売代行の依頼には使用しません。
 const BUSINESS_EMAIL="vernard.office@gmail.com";
 let cashProducts=[];
 function cashMessage() {
@@ -2256,10 +2316,13 @@ function openCash(products) {
   if(!admin())return;
   cashProducts=products;
   el("cashRequest").reset();
-  el("cashCompany").value=roomLabel;
-  el("cashTo").value=BUSINESS_EMAIL;
-  el("recipientLabel").hidden=false;
-  for (const id of ["cashCompany","cashPerson","cashContact","cashTo"]) el(id).setCustomValidity("");
+  // 合言葉が自動生成の本文に混ざらないよう、登録名がない場合は会社名を手入力。
+  el("cashCompany").value=roomLabel===secret?"":roomLabel;
+  el("cashRequest").hidden=false;el("cashReceipt").hidden=true;
+  el("cashDialog").querySelector("details").hidden=false;
+  attempt=null;
+
+  for (const id of ["cashCompany","cashPerson","cashContact"]) el(id).setCustomValidity("");
   updateCashPreview();
   el("listingDraft").value=products.map(p=>"商品名："+p.name+"\n販売可能数："+p.qty+"個\n出品単位：［単品／セット・個数］\n商品の説明：［用途・仕様・型番］\n状態：［未使用／中古・傷・付属品］\n販売価格：［金額］\n配送：［方法・送料負担・発送までの日数］").join("\n\n────────\n\n");
   el("cashDialog").showModal();
@@ -2274,6 +2337,7 @@ function validSender() {
   for (const id of ["cashCompany","cashPerson","cashContact"]) {
     const field=el(id),value=field.value.trim();
     let message=value?"":"入力してください。";
+    if(id==="cashCompany" && value===secret)message="倉庫IDではなく会社名を入力してください。";
     if (id==="cashContact" && value) {
       const normal=value.normalize("NFKC");
       const phone=normal.replace(/[\s()（）-]/g,"");
@@ -2285,16 +2349,32 @@ function validSender() {
   }
   return true;
 }
-el("cashRequest").onsubmit=event=>{
+// 受付番号は同じ画面で同じ本文を再送するときに再利用し、通信切断後の重複を防ぎます。
+let attempt=null,submitting=false;
+el("cashDialog").oncancel=e=>{if(submitting)e.preventDefault();};
+el("copyReceipt").onclick=()=>copyCash(el("mailDraft"));
+el("cashRequest").onsubmit=async event=>{
   event.preventDefault();
-  if (!admin() || !validSender()) return;
-  const to=BUSINESS_EMAIL;
-  if (!to) {el("cashTo").setCustomValidity("依頼先のメールアドレスを入力してください。");el("cashTo").reportValidity();return;}
-  const {subject,body}=cashMessage();
-  // 特殊文字や改行をURLエンコードし、メールアプリの宛先・件名・本文を別々に設定します。
-  const url="mailto:"+encodeURIComponent(to).replace("%40","@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body.replace(/\n/g,"\r\n"));
-  el("copyResult").textContent="メールアプリで内容を確認して送信してください。起動しない場合は依頼文をコピーできます。";
-  window.location.href=url;
+  if(!admin()||accessMode!=="warehouse"||submitting||!validSender())return;
+  const gen=generation,form=el("cashRequest"),msg=el("copyResult"),body=cashMessage().full;
+  if(body.length>100000){msg.textContent="依頼内容が長すぎます。商品を分けてください。";return;}
+  submitting=true;form.inert=true;el("cashClose").disabled=true;msg.textContent="送信中…";
+  try{
+    if(attempt?.body!==body)attempt={body,id:crypto.randomUUID()};
+    const result=await rpc("warehouse_submit_request_v1",{
+      p_secret:secret,p_id:attempt.id,p_plan:el("cashPlan").selectedIndex===0?"agency":"quote",
+      p_company:el("cashCompany").value.trim(),p_person:el("cashPerson").value.trim(),
+      p_contact:el("cashContact").value.trim(),p_body:body
+    });
+    if(gen!==generation)return;
+    if(result?.id!==attempt.id)throw Error();
+    msg.textContent="";form.hidden=true;
+    el("cashDialog").querySelector("details").hidden=true;
+    el("receiptId").textContent="受付番号　"+result.id;
+    el("cashReceipt").hidden=false;el("cashDialog").scrollTop=0;
+  }catch{
+    if(gen===generation)msg.textContent="受付結果を確認できません。接続と受付用SQLの設定を確認し、この画面から同じ内容で再送してください。";
+  }finally{form.inert=false;el("cashClose").disabled=false;submitting=false;}
 };
 async function copyCash(field) {
   try {await navigator.clipboard.writeText(field.value);el("copyResult").textContent="コピーしました。";}
@@ -2693,6 +2773,69 @@ el("originSurface").onclick=event=>{
 try { el("secret").value=localStorage.getItem("vernard-warehouse") || ""; } catch {}
 if (el("secret").value) join();
 else updateGate();
+</script>
+<script type="text/plain" id="requestSchema">
+-- 既存の運営マスター設定済みプロジェクト用。全文を一度実行します。
+-- 既存のマスターキー、在庫、履歴は変更しません。
+begin;
+create table if not exists warehouse_private.appraisal_requests (
+  id uuid primary key,
+  received_at timestamptz not null default now(),
+  room_id uuid not null,
+  warehouse text not null,
+  plan text not null check(plan in ('agency','quote')),
+  company text not null, person text not null, contact text not null, body text not null,
+  status text not null default '未対応' check(status in ('未対応','査定中','商談中','完了','対象外')),
+  version bigint not null default 0
+);
+alter table warehouse_private.appraisal_requests enable row level security;
+revoke all on warehouse_private.appraisal_requests from public,anon,authenticated;
+create index if not exists appraisal_room_time on warehouse_private.appraisal_requests(room_id,received_at);
+
+-- 合言葉は照合のみに利用し、依頼レコードには倉庫の公開用識別子と表示名を保存。
+create or replace function public.warehouse_submit_request_v1(
+ p_secret text,p_id uuid,p_plan text,p_company text,p_person text,p_contact text,p_body text
+) returns jsonb language plpgsql security definer set search_path='' as $$
+declare r warehouse_private.rooms%rowtype;
+begin
+ select * into r from warehouse_private.rooms where active and secret_hash=sha256(convert_to(p_secret,'UTF8')) for update;
+ if not found or nullif(trim(p_secret),'') is null then raise exception '倉庫を確認してください。'; end if;
+ if p_id is null or coalesce(p_plan,'') not in ('agency','quote')
+ or coalesce(length(trim(p_company)),0) not between 1 and 120
+ or coalesce(length(trim(p_person)),0) not between 1 and 80
+ or coalesce(length(trim(p_contact)),0) not between 1 and 160
+ or coalesce(length(trim(p_body)),0) not between 1 and 100000
+ or trim(p_company)=p_secret then raise exception '入力内容を確認してください。'; end if;
+ -- タイムアウト後に同じ依頼が届いた場合は新規登録せず既存の受付を返します。
+ if exists(select 1 from warehouse_private.appraisal_requests where id=p_id and room_id=r.radar_id and plan=p_plan and company=p_company and person=p_person and contact=p_contact and body=p_body)
+ then return jsonb_build_object('id',p_id); end if;
+ if (select count(*) from warehouse_private.appraisal_requests where room_id=r.radar_id and received_at>now()-interval '1 minute')>=10 then raise exception 'しばらくお待ちください。'; end if;
+ insert into warehouse_private.appraisal_requests(id,room_id,warehouse,plan,company,person,contact,body)
+ values(p_id,r.radar_id,coalesce(nullif(trim(r.radar_label),''),'倉庫 '||left(r.radar_id::text,8)),p_plan,p_company,p_person,p_contact,p_body);
+ return jsonb_build_object('id',p_id);
+end $$;
+
+-- 一覧の取得と変更では、それぞれ運営キーを再照合します。
+create or replace function public.warehouse_master_requests_v1(p_master_secret text)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from warehouse_private.radar_key where digest=sha256(convert_to(p_master_secret,'UTF8'))) then raise exception '権限がありません。'; end if;
+ return (select coalesce(jsonb_agg(to_jsonb(q)-'room_id' order by q.received_at desc),'[]'::jsonb) from warehouse_private.appraisal_requests q);
+end $$;
+
+-- 別端末で先に変更された場合は上書きせず、再読込を求めます。
+create or replace function public.warehouse_master_update_request_v1(p_master_secret text,p_id uuid,p_status text,p_version bigint)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from warehouse_private.radar_key where digest=sha256(convert_to(p_master_secret,'UTF8'))) then raise exception '権限がありません。'; end if;
+ update warehouse_private.appraisal_requests set status=p_status,version=version+1 where id=p_id and version=p_version;
+ if not found then raise exception '最新の依頼を再読込してください。'; end if;
+ return jsonb_build_object('version',p_version+1);
+end $$;
+revoke all on function public.warehouse_submit_request_v1(text,uuid,text,text,text,text,text),public.warehouse_master_requests_v1(text),public.warehouse_master_update_request_v1(text,uuid,text,bigint) from public;
+grant execute on function public.warehouse_submit_request_v1(text,uuid,text,text,text,text,text),public.warehouse_master_requests_v1(text),public.warehouse_master_update_request_v1(text,uuid,text,bigint) to anon,authenticated;
+notify pgrst,'reload schema';
+commit;
 </script>
 </body>
 </html>
