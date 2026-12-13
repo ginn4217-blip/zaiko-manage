@@ -418,6 +418,23 @@ nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
 #cashReceipt{background:var(--bg);padding:18px;border-radius:12px}
 #cashRequest .request-actions{display:flex;flex-direction:column;gap:10px}
 #cashRequest .request-actions button{width:100%;white-space:normal;line-height:1.6;height:auto;min-height:44px}
+/* 契約の状態は色と文字の両方で区別。閲覧中は書込み用の操作を隠します。 */
+#gateMessage.serverError,#sync.serverError,#contractsMsg.serverError,#inboxMsg.serverError,#inbox .serverError{color:#c52636!important;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme="dark"] .serverError:is(#gateMessage,#sync,#contractsMsg,#inboxMsg,#inbox small){color:#ff878d!important}
+#contracts{display:grid;gap:10px;margin:12px 0 28px}
+#contracts article{display:block;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--paper)}
+#contracts .report-head{gap:10px;margin:0;flex-wrap:wrap}
+#contracts strong{overflow-wrap:anywhere;min-width:0}
+#contracts small{display:block;color:var(--muted);margin:6px 0 12px}
+#contracts button,#backMaster{font-size:13px;min-height:38px;padding:7px 12px}
+#contracts .actions{flex-wrap:wrap}
+.contractFlag{font-size:12px;border-radius:20px;padding:3px 10px;background:#d1fae5;color:#065f46}
+.contractFlag.off{background:#ffe4e6;color:#9f1239}
+#backMaster{margin:8px 0}
+.support :is(#workOperator,.toolbar,#manualEditor,#noteForm,#addStaff,#moveShelf,#finishAll,#export,#cartList button,#results .stock-buttons,#productInfo button,#manualList button,#analyticsPage button,#members form,#settingsPage button,#rackPage button,#entry button,#historyPage button){display:none!important}
+.support #results article{grid-template-columns:minmax(0,1fr) auto}
+.support #connected{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.support #cartList input{pointer-events:none}
 </style>
 </head>
 <body class="gated">
@@ -493,11 +510,12 @@ nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
 <div class="mast"><div class="mast-inner">
 <div class="brand-row"><h1><i class="mark" aria-hidden="true"></i>VER-NARD <span class="app-name">| 倉庫在庫ロケーション検索</span></h1>
 <div class="header-tools"><button id="help" aria-label="使い方ガイド" title="使い方ガイド"></button><button id="logout"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-exit"/></svg> 倉庫切替 / ログアウト</button><button type="button" id="themeToggle"></button></div></div>
-<div class="status-row"><div id="workOperator"></div><p role="status" id="sync">同期中...</p></div>
+<button id="backMaster" hidden>マスター管理画面へ戻る</button><div class="status-row"><div id="workOperator"></div><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="pickingTab" aria-label="ピッキングリスト"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> <b id="pickCount">0</b></span>ピッキングリスト</button><button id="notebookTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg>連絡ノート</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="rackTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg>棚・段管理</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg> 元に戻す</button><button id="redo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-redo"/></svg> やり直す</button></div></div>
-<div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><div class="report-head"><h3 id="inboxHeading">受信した販売代行・査定依頼一覧</h3><button class="edit" id="reloadInbox">再読込</button></div>
+<div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><h3 id="contractsHeading">契約倉庫一覧</h3><p role="status" id="contractsMsg" class="scope"></p><div id="contracts"></div>
+<div class="report-head"><h3 id="inboxHeading">受信した販売代行・査定依頼一覧</h3><button class="edit" id="reloadInbox">再読込</button></div>
 <p id="inboxMsg" role="status" class="scope"></p><div id="inbox"></div><h3>マスター管理レーダー</h3>
 <p class="scope">査定を許可した契約倉庫の現在庫を、倉庫別・数量の多い順に表示します。余剰目安は現在庫から発注点を引いた個数です。</p>
 <button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキング作業表</h2><div id="pickMap"></div>
@@ -788,7 +806,7 @@ const allowed=id=>admin() || ["search","notebook","manual","picking"].includes(i
 function permissions(){
   for(const b of document.querySelectorAll("nav button")) b.hidden=!allowed(b.id.slice(0,-3));
   document.querySelector("nav").style.setProperty("--tabs",admin()?10:writer()?5:4);
-  el("manualEditor").hidden=!writer();
+  el("manualEditor").hidden=!writer()||accessMode==="support";
   el("rowHint").textContent=admin()?"商品名を押すと詳細の確認・数量の訂正ができます。":"商品名を押すと保管情報を確認できます。";
   el("noteAuthor").textContent=session?.name||"";
   el("workOperator").title=roleNames[session?.role]||"";
@@ -853,6 +871,7 @@ el("operator").addEventListener("change",updateGate);
 function logout() {
   if (saving) return;
   if (!leavePlacement()) return;
+  supportUI(false);supportRoom=null;
   session=null;attempt=null;cashProducts=[];el("cashRequest").reset();el("listingDraft").value="";el("receiptId").textContent="";
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   el("pinField").hidden=true;
@@ -894,11 +913,13 @@ el("secret").oninput=()=>{
     state=null;resetPin();
     el("operator").replaceChildren(new Option("担当者を選択",""));
   }
+  el("gateMessage").classList.remove("serverError");
   el("gateMessage").textContent="倉庫IDを確認して接続してください。";
   updateGate();
 };
 function status(message) {
-  el("sync").textContent = (accessMode==="master" ? "運営管理" : secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
+  el("sync").classList.remove("serverError");
+  el("sync").textContent = (accessMode==="support" ? "運営サポート" : accessMode==="master" ? "運営管理" : secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
 }
 // タイムアウトを設け、電波が悪くてもボタンを永久にロックしないようにします。
 async function request(extra = {},radar=false) {
@@ -914,7 +935,11 @@ async function rpc(method,args){
       body:JSON.stringify(args), signal:controller.signal, cache:"no-store"
     });
     const data = await response.json();
-    if (!response.ok) throw Error(data.code === "PGRST202" ? "倉庫の更新準備が必要です。管理者にご連絡ください。" : data.message || "通信エラー");
+    if(!response.ok || data?.error || data?.authorized===false && data.message){
+      const error=Error(data?.message || data?.error?.message || data?.error || "通信エラー");
+      error.server=response.status<500 || /試行回数|上限に達し|再度お試し|ロック/.test(error.message);
+      throw error;
+    }
     return data;
   } finally { clearTimeout(timer); }
 }
@@ -963,7 +988,7 @@ function accept(data,ownWrite=false) {
       }
     }
     // 他端末で本人の役割やPINが変わった場合は、開いている画面を閉じ、再認証を求めます。
-    if(session){
+    if(session && accessMode!=="support"){
       const current=state.staff.find(m=>m.name===session.name);
       if(!current || ["role","hash","initial","salt","pin"].some(k=>current[k]!==session[k])){
         if(ownWrite && current?.role===session.role)session={...current};
@@ -1021,7 +1046,7 @@ el("reloadInbox").onclick=loadInbox;
 async function loadInbox(){
   const gen=generation,button=el("reloadInbox"),msg=el("inboxMsg"),list=el("inbox");
   if(accessMode!=="master"||button.disabled)return;
-  button.disabled=true;list.inert=true;msg.textContent="受信トレイを確認中…";
+  msg.classList.remove("serverError");button.disabled=true;list.inert=true;msg.textContent="受信トレイを確認中…";
   try{
     const rows=await rpc("warehouse_master_requests_v1",{p_master_secret:secret});
     if(gen!==generation)return;
@@ -1045,17 +1070,103 @@ async function loadInbox(){
           if(gen!==generation)return;
           if(saved?.version!==r.version+1)throw Error();
           r.status=chosen;r.version=saved.version;result.textContent="保存済み";
-        }catch{
-          select.value=r.status;select.disabled=true;result.textContent="保存結果を確認できません。再読込してください。";
+        }catch(error){
+          select.value=r.status;select.disabled=true;result.classList.add("serverError");result.textContent=error.message;
         }finally{if(gen===generation){list.inert=false;button.disabled=false;}}
       };
       card.append(node("time","受信　"+new Date(r.received_at).toLocaleString("ja-JP")),fields,detail,label,result);list.append(card);
     }
     msg.textContent=rows.length?rows.length+"件 ・ 新着順":"受信した依頼はありません。";
-  }catch{if(gen===generation){list.replaceChildren();msg.textContent="受信できません。受付用SQLの設定と接続を確認して再読込してください。";}}
+  }catch(error){if(gen===generation){list.replaceChildren();serverError("inboxMsg",error);}}
   finally{if(gen===generation){button.disabled=false;list.inert=false;}}
 }
+// 契約倉庫は在庫の有無・査定の同意に関係なく、認証済みの運営画面だけで一覧にします。
+let supportRoom=null,contractBusy=false,contractKey="",contractEpoch=0;
+withIcon(el("contractsHeading"),"rack","契約倉庫一覧");
+withIcon(el("backMaster"),"undo","マスター管理画面へ戻る");
+function serverError(id,error){
+  const target=el(id);
+  target.classList.add("serverError");
+  target.textContent=error.message;
+}
+function contracts(data){
+  const list=el("contracts"),msg=el("contractsMsg");
+  if(!Array.isArray(data)){
+    msg.textContent="契約倉庫一覧の追加設定が必要です。";list.replaceChildren();contractKey="";return;
+  }
+  const key=JSON.stringify(data);
+  if(key===contractKey)return;
+  contractKey=key;
+  list.replaceChildren();
+  if(!msg.classList.contains("serverError"))msg.textContent=data.length+" 倉庫";
+  for(const room of data){
+    const card=node("article",""),head=node("div","","report-head"),actions=node("div","","actions");
+    head.append(node("strong",room.label),node("span",room.active?"有効":"停止中","contractFlag"+(room.active?"":" off")));
+    const open=withIcon(node("button",""),"arrow","この倉庫を開く");
+    const change=withIcon(node("button","",room.active?"minor":"edit"),"lock",room.active?"利用停止":"再開");
+    open.onclick=()=>contractAction(room,false);
+    change.onclick=()=>contractAction(room,true);
+    actions.append(open,change);
+    card.append(head,node("small","査定："+(room.allowAppraisal?"許可":"非許可")+"　／　ID "+String(room.id).slice(0,8)),actions);
+    list.append(card);
+  }
+}
+// 操作中に先行の定期同期が戻っても、古いステータスに巻き戻さないよう世代を分けます。
+async function contractAction(room,toggle){
+  if(accessMode!=="master"||contractBusy)return;
+  const gen=generation,msg=el("contractsMsg");
+  contractBusy=true;contractEpoch++;el("contracts").inert=true;
+  msg.classList.remove("serverError");msg.textContent=toggle?"契約状態を保存中…":"倉庫を開いています…";
+  try{
+    const args={p_master_secret:secret,p_warehouse_id:room.id};
+    const data=toggle?await rpc("warehouse_master_toggle_active_v1",{...args,p_active:!room.active}):await rpc("warehouse_master_open_room_v1",args);
+    if(gen!==generation)return;
+    if(data?.id && data.id!==room.id)throw Error("倉庫IDを確認できません。");
+    if(toggle){
+      if(data?.success===false||data?.active===room.active)throw Error("契約状態を確認できません。");
+      room.active=!room.active;
+
+      const rooms=JSON.parse(contractKey);
+      contracts(rooms.map(x=>x.id===room.id?room:x));
+      msg.textContent=room.label+" の利用を"+(room.active?"再開":"停止")+"しました。";
+    }else{
+      if(!data?.doc || !Array.isArray(data.doc.rows))throw Error("倉庫データを取得できません。");
+      generation++;reading=false;clearRadar();accessMode="support";supportRoom=room;
+      resetKnowledge();state=draft=layout=null;view="home";shelfId="";el("query").value="";el("area").selectedIndex=0;
+      undoStates.length=redoStates.length=0;
+      session={name:"運営サポート",role:"admin"};
+      supportUI(true);
+      accept({...data,history:data.history||[],radar_label:room.label});
+      permissions();el("rowHint").textContent="商品名を押すと保管情報を確認できます。";
+      el("connected").textContent=room.label+" ｜ サポート閲覧専用"+(room.active?"":" ｜ 停止中");
+      status("閲覧中");window.scrollTo(0,0);
+    }
+  }catch(error){
+    if(gen!==generation && !(accessMode==="support" && supportRoom===room && generation===gen+1))return;
+    if(accessMode==="support")returnToMaster();
+    serverError("contractsMsg",error);
+  }finally{
+    if(gen===generation){contractBusy=false;el("contracts").inert=false;if(toggle)refresh();}
+  }
+}
+function supportUI(on){
+  document.body.classList.toggle("support",on);el("backMaster").hidden=!on;
+  for(const id of ["settingsPage","rackPage","addPage"])el(id).inert=on;
+}
+function returnToMaster(){
+  if(accessMode!=="support")return;
+  generation++;reading=false;supportUI(false);supportRoom=session=state=draft=null;
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  resetKnowledge();picks=[];events.length=0;main.inert=true;
+  accessMode="probe";document.body.classList.add("master-view");el("radar").hidden=false;
+  el("connected").textContent="運営画面を再読込中…";
+  window.scrollTo(0,0);refresh();
+}
+el("backMaster").onclick=returnToMaster;
 function clearRadar() {
+  contractBusy=false;contractKey="";contractEpoch++;
+  el("contracts").inert=false;el("contracts").replaceChildren();el("contractsMsg").textContent="";
+  el("contractsMsg").classList.remove("serverError");
   el("inbox").replaceChildren();el("inboxMsg").textContent="";el("reloadInbox").disabled=false;
   document.body.classList.remove("master-view");
   el("radar").hidden=true;
@@ -1081,29 +1192,40 @@ function showRadar(rows) {
 }
 el("radarExit").onclick=logout;
 async function refresh() {
-  if (accessMode==="idle" || reading || saving || document.hidden) return;
+  if (accessMode==="idle" || contractBusy || reading || saving || document.hidden) return;
   const current = generation;
   reading = true;
   status("同期中...");
   try {
+    if(accessMode==="support"){
+      const data=await rpc("warehouse_master_open_room_v1",{p_master_secret:secret,p_warehouse_id:supportRoom.id});
+      if(current!==generation)return;
+      if(!data?.doc || (data.id && data.id!==supportRoom.id))throw Error("倉庫データを確認できません。");
+      accept({...data,history:data.history||[],radar_label:supportRoom.label});
+      status("閲覧中");return;
+    }
     if (accessMode!=="warehouse") {
+      const epoch=contractEpoch;
       const auth=await request({},true);
-      if (current!==generation) return;
+      if (current!==generation || epoch!==contractEpoch) return;
       if (auth.authorized===true && Array.isArray(auth.rows)) {
         const entering=accessMode!=="master";
         accessMode="master";
         if(entering)loadInbox();
+        contracts(auth.warehouses);
         showRadar(auth.rows);
         if (document.body.classList.contains("gated")) enterWorkspace();
         el("connected").textContent="運営マスターとして接続中";
         status("同期済み");
         return;
       }
-      if (accessMode==="master" || auth.authorized!==false) throw Error("認証を確認できません。再接続してください。");
+      if(auth.error || auth.message)throw Error(auth.message||auth.error);
+      if (document.body.classList.contains("master-view") || accessMode==="master" || auth.authorized!==false) throw Error("認証を確認できません。再接続してください。");
       accessMode="warehouse";
     }
     const data = await request();
     if (current !== generation || saving) return;
+    if(!data?.doc)throw Error(data?.message||data?.error||"倉庫を確認できません。");
     const first = !state;
     accept(data);
     if (first) {
@@ -1112,24 +1234,23 @@ async function refresh() {
       el("connected").textContent=message;
       notice(message);
     }
+    el("gateMessage").classList.remove("serverError");
     el("gateMessage").textContent=secret==="demo-warehouse" ? "デモ倉庫に接続中です。" : "倉庫に接続済み";
     updateGate();
     subscribe(data.topic);
     status(live ? "同期済み" : "定期同期中");
   } catch (error) {
     if (current === generation) {
-      if (accessMode==="master") {
-        logout();
-        el("gateMessage").textContent="接続を確認できません。もう一度接続してください。";
-        return;
+      // 認証拒否で自動再試行を繰り返さず、サーバーからの文言をそのまま表示します。
+      if(accessMode==="master"||accessMode==="support"||document.body.classList.contains("master-view")||error.server && session){
+        layout=null;logout();
+      }else if(error.server){
+        accessMode="idle";main.inert=true;updateGate();
       }
-      clearRadar();
-      el("gateMessage").textContent="接続エラー　"+error.message;
-      el("connected").textContent="";
-      main.inert = true;
-      updateGate();
-      stackButtons();
-      status("接続エラー ｜ " + error.message + "（再接続できます）");
+      serverError("gateMessage",error);
+      if(!document.body.classList.contains("gated")){
+        main.inert=true;stackButtons();serverError("sync",error);
+      }
     }
   } finally { if (current === generation) reading = false; }
 }
@@ -1143,6 +1264,7 @@ function join(event) {
     el("secret").focus();
     return;
   }
+  el("gateMessage").classList.remove("serverError");
   el("secret").removeAttribute("aria-invalid");
   if (saving) return;
   if (!leavePlacement()) return;
@@ -1203,6 +1325,7 @@ setInterval(refresh,5000);
 // サーバーが受理するまでは画面上の数量を変更しません。書込みを自動再送すると
 // 電波切断直前に成功した出庫を二重計上するので、失敗時は読み直すだけにします。
 function requireOperator() {
+  if(accessMode!=="warehouse")return false;
   if(session && session.name===el("operator").value)return true;
   alert("操作する担当者を上部の名簿から選んでください。");
   el("operator").scrollIntoView({block:"center"});
@@ -1210,7 +1333,7 @@ function requireOperator() {
   return false;
 }
 async function save(next, detail, success, initialRegistration=false, direction="edit") {
-  if (saving || main.inert) return;
+  if (accessMode!=="warehouse" || saving || main.inert) return;
   if(!requireOperator())return;
   const actor=session.name;
   // タブ非表示に加え、共有データの保存時にも変更した項目を検査します。
@@ -1401,7 +1524,7 @@ function render() {
   const results=el("results");
   results.replaceChildren();
   for (const id of ["results","count","export","sortLabel","rowHint"]) el(id).hidden=view==="home";
-  if(!admin())el("export").hidden=true;
+  if(!admin()||accessMode==="support")el("export").hidden=true;
   if (view==="home") return;
   const title=view==="shelf" ? labelOf("shelves",shelfId) : {all:"全在庫",low:"不足在庫",search:"検索結果"}[view];
   el("count").textContent=title+" · "+rows.length+"件";
@@ -1428,7 +1551,7 @@ function render() {
       el("productHeading").textContent=row.name;
       const box=el("productInfo");box.replaceChildren(node("p",place(row)+" ／ "+row.qty+"個"));
       showHandling(box,row);
-      if(admin()){
+      if(admin() && accessMode==="warehouse"){
         for(const [label,mode] of [["保管情報を編集","info"],["数量指定して追加","add"],["数量を訂正","adjust"],["発注点を変更","minimum"],["完全削除","delete"]]){
           const b=node("button",label,mode==="delete"?"minor":"edit");
           b.onclick=()=>{el("productDialog").close();if(mode==="info")editHandling(row);else adjust(row,mode);};
@@ -1987,7 +2110,7 @@ el("area").onchange=render;
 // 名簿は1件ずつ更新し、同名登録や最後の1人の削除を防ぎます。過去の履歴には当時の名前が残ります。
 // PIN空欄は現在の設定を維持します。解除する場合だけ明示して確認します。
 async function savePerson(old,name,role,pin,clear=false){
-  if(!admin()||saving)return;
+  if(accessMode!=="warehouse"||!admin()||saving)return;
   if(!name || (!old && state.staff.some(m=>m.name===name)))return notice("重複しないスタッフ名を入力してください。");
   if(pin && (!/^[0-9]{4}$/.test(pin)||clear))return notice("数字4桁の入力とPIN解除は同時に指定できません。");
   const base=state,m={...old,name,role};
@@ -2011,6 +2134,7 @@ function drawTeam(){
     role.removeAttribute("id");pin.removeAttribute("id");role.value=m.role;
     const self=m.name===session?.name;
     role.disabled=self;
+    if(accessMode==="support"){list.append(node("p",m.name+"　"+(roleNames[m.role]||"")));continue;}
     const enabled=needsPin(m);
     card.append(node("summary",m.name+"　"+roleNames[m.role]+" ／ "+(m.initial?"初期PIN":enabled?"PIN設定済":"PINなし")));
     const r=node("label","役割"),p=node("label","新しいPIN（空欄で維持）"),clear=node("input",""),c=node("label","","consent");
@@ -2176,7 +2300,7 @@ function drawCart() {
     title.append(node("strong",item.name));details.append(title);
     if(row)showHandling(details,row);
     check.type="checkbox";check.setAttribute("aria-label",item.name+"を検品済みにする");
-    check.disabled=!row||row.qty<item.count;
+    check.disabled=accessMode==="support"||!row||row.qty<item.count;
     if(check.disabled){checkedPicks.delete(key);title.append(node("small","数量不足"));}
     check.checked=checkedPicks.has(key);line.classList.toggle("checked",check.checked);
     check.onchange=()=>{if(check.checked)checkedPicks.add(key);else checkedPicks.delete(key);line.classList.toggle("checked",check.checked);checkProgress();};
@@ -2328,7 +2452,7 @@ function updateCashPreview() {
   el("copyResult").textContent="";
 }
 function openCash(products) {
-  if(!admin())return;
+  if(!admin()||accessMode!=="warehouse")return;
   cashProducts=products;
   el("cashRequest").reset();
   // 合言葉が自動生成の本文に混ざらないよう、登録名がない場合は会社名を手入力。
@@ -2571,7 +2695,7 @@ function drawManuals() {
       if (text) steps.append(node("li",text));
     }
     entry.append(heading,node("small",manual.category+" ／ "+manual.actor+" ／ "+new Date(manual.at).toLocaleDateString("ja-JP")),steps);
-    if(writer()){
+    if(writer() && accessMode!=="support"){
       const edit=node("button","編集","edit");
       edit.onclick=()=>{
         editingManual=manual;
@@ -2849,6 +2973,72 @@ begin
 end $$;
 revoke all on function public.warehouse_submit_request_v1(text,uuid,text,text,text,text,text),public.warehouse_master_requests_v1(text),public.warehouse_master_update_request_v1(text,uuid,text,bigint) from public;
 grant execute on function public.warehouse_submit_request_v1(text,uuid,text,text,text,text,text),public.warehouse_master_requests_v1(text),public.warehouse_master_update_request_v1(text,uuid,text,bigint) to anon,authenticated;
+notify pgrst,'reload schema';
+commit;
+</script>
+<script id="contractSchema" type="text/plain">
+-- VER-NARD 旧レーダー導入済み環境用。既存の認証判定とロックエラーをそのまま利用します。
+-- マスターキーの再発行や倉庫データの初期化はありません。
+begin;
+-- 元の関数は非公開スキーマで保持し、再実行で二重に包まないようにします。
+do $$
+begin
+ if to_regprocedure('warehouse_private.radar_before_contracts_v1(text)') is null then
+   alter function public.warehouse_master_radar_v1(text) set schema warehouse_private;
+   alter function warehouse_private.warehouse_master_radar_v1(text) rename to radar_before_contracts_v1;
+ end if;
+end $$;
+revoke all on function warehouse_private.radar_before_contracts_v1(text) from public,anon,authenticated;
+create or replace function public.warehouse_master_radar_v1(p_master_secret text)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare result jsonb;
+begin
+ result:=warehouse_private.radar_before_contracts_v1(p_master_secret);
+ if result->'authorized' is distinct from 'true'::jsonb then return result; end if;
+ return result || jsonb_build_object('warehouses',(
+   select coalesce(jsonb_agg(jsonb_build_object(
+     'id',r.radar_id,'label',coalesce(nullif(trim(r.radar_label),''),'倉庫 '||left(r.radar_id::text,8)),
+     'active',r.active,'allowAppraisal',coalesce(r.doc->'allowAppraisal'='true'::jsonb,true)
+   ) order by r.radar_label,r.radar_id),'[]'::jsonb) from warehouse_private.rooms r
+ ));
+end $$;
+
+-- サポート用の読み取り。倉庫の合言葉・ハッシュ・通知先や個人PINは返しません。
+create or replace function public.warehouse_master_open_room_v1(p_master_secret text,p_warehouse_id uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare r warehouse_private.rooms%rowtype; names jsonb;
+begin
+ if (warehouse_private.radar_before_contracts_v1(p_master_secret)->'authorized') is distinct from 'true'::jsonb then
+   raise exception '管理者権限がありません。';
+ end if;
+ select * into strict r from warehouse_private.rooms where radar_id=p_warehouse_id;
+ select coalesce(jsonb_agg(case when jsonb_typeof(m)='string' then m else
+   jsonb_build_object('name',m->>'name','role',m->>'role') end order by n),'[]'::jsonb)
+ into names from jsonb_array_elements(coalesce(r.doc->'staff','[]'::jsonb)) with ordinality as staff(m,n);
+ return jsonb_build_object('id',r.radar_id,'active',r.active,'revision',r.revision,
+   'doc',r.doc||jsonb_build_object('staff',names),
+   'history',(select coalesce(jsonb_agg(to_jsonb(e) order by e.seq desc),'[]'::jsonb) from
+     (select seq,moment,actor,detail from warehouse_private.events where room_key=r.secret_hash order by seq desc limit 300) e));
+end $$;
+
+-- 有効フラグのみを指定値に変更。版番号を進め、停止前の古い書込みを再開後も拒否します。
+create or replace function public.warehouse_master_toggle_active_v1(p_master_secret text,p_warehouse_id uuid,p_active boolean)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare target bytea;
+begin
+ if (warehouse_private.radar_before_contracts_v1(p_master_secret)->'authorized') is distinct from 'true'::jsonb then
+   raise exception '管理者権限がありません。';
+ end if;
+ if p_active is null then raise exception '契約状態が必要です。'; end if;
+ select secret_hash into strict target from warehouse_private.rooms where radar_id=p_warehouse_id for update;
+ update warehouse_private.rooms set active=p_active,revision=revision+1 where secret_hash=target and active is distinct from p_active;
+ if found then
+   insert into warehouse_private.events(room_key,actor,detail) values(target,'運営事務局',case when p_active then '契約の利用再開' else '契約の利用停止' end);
+ end if;
+ return jsonb_build_object('id',p_warehouse_id,'active',p_active);
+end $$;
+revoke all on function public.warehouse_master_radar_v1(text),public.warehouse_master_open_room_v1(text,uuid),public.warehouse_master_toggle_active_v1(text,uuid,boolean) from public;
+grant execute on function public.warehouse_master_radar_v1(text),public.warehouse_master_open_room_v1(text,uuid),public.warehouse_master_toggle_active_v1(text,uuid,boolean) to anon,authenticated;
 notify pgrst,'reload schema';
 commit;
 </script>
