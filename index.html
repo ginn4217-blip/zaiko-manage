@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- 初回はライト。前回の設定があるときだけ描画前にダークへ切り替えます。 -->
+<script>
+try {
+  if (localStorage.getItem("vernard-theme")==="dark") document.documentElement.dataset.theme="dark";
+} catch {}
+</script>
 <meta charset="utf-8">
 <!-- 端末の幅に合わせ、文字を拡大しても操作できるようにします。 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -268,6 +274,57 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 #ideaList article {display:block;border-color:var(--line)}
 #ideaList small,#manualList small {color:var(--muted)}
 #ideaList a {color:var(--ink);text-underline-offset:4px}
+/* 担当者名と選択欄を別々の行に固定。長い名前を持つ選択肢も親幅に収めます。 */
+#gate {grid-template-columns:minmax(0,1fr)}
+#gateOperator,.gate-card,#gateOperator .operator {min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#gateOperator .operator {display:grid;grid-template-columns:minmax(0,1fr);white-space:normal;gap:8px}
+#gateOperator #operator {display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0;text-overflow:ellipsis}
+.header-tools {display:flex;align-items:center;gap:6px;flex:none}
+#themeToggle {display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#themeToggle .icon {width:18px;height:18px}
+#gateTheme {position:absolute;top:12px;right:14px}
+.filters {align-items:center;justify-content:flex-start}
+.filters button,#export,#historyCsv,#newShelf,#newLevel,#sampleCsv,#sendIdea,#setOrigin,#moveShelf,.edit,.minor,.editrow button,#removeImage,#ocr,#cancelPins,#copyListing {
+  flex:0 1 auto;width:fit-content;max-width:100%;min-height:35px;padding:6px 11px;font-size:13px;line-height:1.5;box-sizing:border-box
+}
+#export,#sendIdea {margin-top:16px}
+#all {background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#all[aria-pressed="true"] {outline:1px solid var(--ink)}
+#originSurface {position:relative;margin-top:14px;cursor:crosshair;touch-action:manipulation;isolation:isolate}
+#originSurface .plan {margin:0}
+#originSurface .origin-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:var(--bg);border-radius:10px}
+#originSurface .shelf {padding:10px 0;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#originSurface .pin {font-size:11px;min-height:0;padding:2px 4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+.origin-marker {position:absolute;transform:translate(-50%,-50%);width:19px;height:19px;pointer-events:none;background:#2563eb;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #2563eb;z-index:6}
+#originSurface * {pointer-events:none}
+#originHint:empty {display:none}
+/* 使用者がダークを選んだときは従来の暗色テーマを使います。 */
+:root:not([data-theme="dark"]) {color-scheme:light;--bg:#f4f4f5;--ink:#09090b;--paper:#fff;--field:#fff;--line:#e4e4e7;--muted:#52525b;--shadow:0 2px 5px #09090b06,0 10px 32px #09090b04}
+:root:not([data-theme="dark"]) .mark {background:#09090b}
+:root:not([data-theme="dark"]) .gate-card {box-shadow:0 1px 3px #09090b06,0 12px 36px #09090b09}
+:root:not([data-theme="dark"]) :is(.gate-footer,.terms-copy,#planSummary,#sync,#connected,.operator,.app-name,#history small,.landmark,#routeInfo) {color:#52525b}
+:root:not([data-theme="dark"]) :is(#join label,#gateOperator label,h3,.terms-copy h3,.gate-footer a:hover,.gate-footer button:hover) {color:#18181b}
+:root:not([data-theme="dark"]) :is(input,textarea,select,#operator,#secret,#cashTo) {color:#09090b;caret-color:#09090b;background:#fff;border:1px solid #e4e4e7}
+:root:not([data-theme="dark"]) button {background:#09090b;color:white;font-weight:700}
+:root:not([data-theme="dark"]) :is(#themeToggle,#logout,.toolbar button,.edit,#export,#all,#historyCsv,#newShelf,#newLevel,#cashClose,#sampleCsv,#setOrigin) {background:#fff;color:#18181b;border:1px solid var(--line)}
+:root:not([data-theme="dark"]) :is(.nav-shell,nav button) {background:white;color:#52525b}
+:root:not([data-theme="dark"]) nav button[aria-pressed="true"] {border-bottom-color:#09090b;color:#09090b;background:#fafafa}
+:root:not([data-theme="dark"]) .gate-footer button {background:transparent;color:inherit;font-weight:500}
+:root:not([data-theme="dark"]) :is(.metrics>div,.section-icon,.more,#pinTools,.consent,#cashDialog #mailDraft,.sold) {background:#f4f4f5;color:#18181b}
+:root:not([data-theme="dark"]) #map:not(.photo) {background-color:#fafafa;background-image:radial-gradient(#d4d4d8 .8px,transparent .8px)}
+:root:not([data-theme="dark"]) .aisle {background:#f4f4f5;border-color:#d4d4d8}
+:root:not([data-theme="dark"]) :is(.shelf,.pin) {background:#fff;color:#18181b;border-color:var(--line)}
+:root:not([data-theme="dark"]) :is(#map,#unplaced) .stock {background:#dcfce7;color:#14532d;border-color:#86efac}
+:root:not([data-theme="dark"]) :is(#map,#unplaced) .vacant {background:#e4e4e7;color:#3f3f46}
+:root:not([data-theme="dark"]) :is(#map,#unplaced) :is(.pick,.hit) {background:#ef4444;color:#09090b;border-color:#ef4444}
+:root:not([data-theme="dark"]) :is(.caution,.access.back,.badge,#shortage,.minor,.editrow button,#members button) {color:#9f1239;background:#fff1f2;border-color:#fecdd3}
+:root:not([data-theme="dark"]) #shortage[aria-pressed=true] {background:#9f1239;color:white}
+:root:not([data-theme="dark"]) :is(.guide,#notice) {background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
+:root:not([data-theme="dark"]) .access.front {background:#dcfce7;color:#14532d}
+:root:not([data-theme="dark"]) .access.high {background:#fef3c7;color:#78350f}
+:root:not([data-theme="dark"]) button:disabled {background:#e4e4e7;color:#52525b;border-color:#e4e4e7}
+:root:not([data-theme="dark"]) :focus-visible {outline-color:#2563eb}
+@media(max-width:420px){.header-tools {gap:4px}#logout {font-size:10px;padding-inline:5px}.brand-row {flex-wrap:wrap}.brand-row h1 {font-size:12px;gap:4px}.filters button {padding-inline:8px;font-size:12px}}
 </style>
 </head>
 <body class="gated">
@@ -292,9 +349,11 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 <path id="i-trend" d="M3 17l6-6 4 4 8-9 M14 6h7v7"/>
 <path id="i-book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
 <path id="i-message" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4H2V5a2 2 0 0 1 2-2Z M7 9h10M7 13h6"/>
+<path id="i-moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/>
+<path id="i-sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>
 </defs></svg>
 <!-- ログイン中は作業用の画面をまとめて隠します。担当者の選択欄は接続後も同じ要素を使います。 -->
-<div id="gate">
+<div id="gate"><div id="gateTheme"><button type="button" id="loginTheme" class="edit"></button></div>
   <div class="gate-inner">
     <div class="wordmark"><i class="mark" aria-hidden="true"></i>VER-NARD</div>
     <section class="gate-card" aria-labelledby="gateTitle">
@@ -304,7 +363,7 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
         <div class="credentials"><input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160"><button>接続</button></div>
       </form>
       <p id="gateMessage" role="status">空欄で接続するとデモ倉庫を開きます。</p>
-      <div id="gateOperator"><label class="operator">担当者名<select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
+      <div id="gateOperator"><label class="operator" for="operator"><span>担当者名</span><select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
       <button id="startWork" disabled>作業を開始する <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg></button>
     </section>
   </div>
@@ -335,7 +394,7 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 <header>
 <div class="mast"><div class="mast-inner">
 <div class="brand-row"><h1><i class="mark" aria-hidden="true"></i>VER-NARD <span class="app-name">| 倉庫在庫ロケーション検索</span></h1>
-<button id="logout"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-exit"/></svg> 倉庫切替 / ログアウト</button></div>
+<div class="header-tools"><button id="logout"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-exit"/></svg> 倉庫切替 / ログアウト</button><button type="button" id="themeToggle"></button></div></div>
 <div class="status-row"><div id="workOperator"></div><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button></nav></div></header>
@@ -365,6 +424,8 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 <label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 取り違え注意メモ（任意）<textarea id="newWarning" rows="2" maxlength="500"></textarea></label><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>倉庫の設定</h2><form id="settings"><label class="consent"><input id="allowAppraisal" type="checkbox">運営による余剰在庫の事前査定・現金化提案を許可する</label>
 <h3>ピッキングの出入口・基準点</h3><p class="scope">図面の左上を基準に、右・下への位置を指定します。初期位置は左下です。</p>
+<button id="setOrigin" type="button" class="edit" aria-expanded="false" aria-controls="originSurface">地図をタップして出入口を指定</button>
+<div id="originSurface" hidden></div><p id="originHint" role="status" class="scope"></p>
 <div class="pair"><label>左から（%）<input id="originX" type="number" required min="0" max="100" step="any"></label>
 <label>上から（%）<input id="originY" type="number" required min="0" max="100" step="any"></label></div>
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
@@ -396,8 +457,8 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 <p class="scope">出庫頻度の高い商品を入口近くの棚へ移動すると、ピッキングの移動時間を短縮できます。</p>
 <div class="report-head"><h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 滞留在庫の現金化・処分</h3><button id="cashAll"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 現金化データ作成（一括）</button></div>
 <p class="scope">最後の出庫から30日以上経過した商品と、取得履歴に出庫記録がない商品を表示します。</p><div id="idleList"></div>
-<h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg> スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
-<button id="sendIdea" class="edit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-message"/></svg> 現場の気づき・改善フィードバックを送る</button>
+<h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg> スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table><button id="sendIdea" class="edit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-message"/></svg> 現場の気づき・改善フィードバックを送る</button></section>
+
 <p id="notice" role="status"></p></main><dialog id="ideaDialog" aria-labelledby="ideaHeading">
 <div class="report-head"><h2 id="ideaHeading">現場の改善メモ</h2><button id="closeIdea" class="edit">閉じる</button></div>
 <form id="ideaForm"><label>カテゴリ<select id="ideaKind"><option>ピンの位置ズレ</option><option>探しにくい商品</option><option>倉庫内の改善提案</option><option>システムの不具合</option><option>運営への要望</option></select></label>
@@ -853,6 +914,10 @@ function join(event) {
   encoding=false;
   el("upload").value="";
   el("preview").replaceChildren();
+  el("originSurface").replaceChildren();
+  el("originSurface").hidden=true;
+  el("originHint").textContent="";
+  el("setOrigin").setAttribute("aria-expanded","false");
   el("placement").hidden=true;
   el("members").replaceChildren();
   el("staffName").value="";
@@ -1226,6 +1291,7 @@ function imageSurface(parent,src) {
 }
 // 設定タブでは画像の登録と確認だけ行います。位置の編集は検索画面のロック解除時だけです。
 function drawPlacement() {
+  previewOrigin();
   el("placement").hidden=!draft.values.image;
   el("preview").replaceChildren();
   if (draft.values.image) imageSurface(el("preview"),draft.values.image);
@@ -1284,7 +1350,7 @@ function drawSettings() {
   for (const axis of ["x","y"]) {
     const input=el("origin"+axis.toUpperCase());
     input.value=draft.values.routeOrigin[axis];
-    input.oninput=()=>{draft.values.routeOrigin[axis]=input.valueAsNumber;};
+    input.oninput=()=>{draft.values.routeOrigin[axis]=input.valueAsNumber;positionOrigin();};
   }
   el("allowAppraisal").checked=draft.values.allowAppraisal;
   el("allowAppraisal").onchange=()=>{draft.values.allowAppraisal=el("allowAppraisal").checked;};
@@ -1842,9 +1908,27 @@ function drawRoute() {
   const pending=targets.filter(id=>points.has(id));
   const route=[];
   let current=start;
-  const distance=id=>Math.hypot(points.get(id).x-current.x,points.get(id).y-current.y);
+  // マス目では中央通路を経由します。画像は通路の境界データがないので、縦横の2区間で案内します。
+  const aisle=map.querySelector(".aisle");
+  const aisleY=aisle ? aisle.offsetTop+aisle.offsetHeight/2 : null;
+  function bends(from,to) {
+    // 出入口と最初の棚が通路の同じ側なら、外周から直接曲がって入ります。
+    const sameSide=from===start && (from.y-aisleY)*(to.y-aisleY)>0;
+    if (aisleY===null || sameSide) return [{x:to.x,y:from.y}];
+    if (from.x===to.x) return [];
+    return [{x:from.x,y:aisleY},{x:to.x,y:aisleY}];
+  }
+  function distance(id) {
+    const to=points.get(id);
+    let previous=current,total=0;
+    for (const point of [...bends(current,to),to]) {
+      total+=Math.abs(point.x-previous.x)+Math.abs(point.y-previous.y);
+      previous=point;
+    }
+    return total;
+  }
   while (pending.length) {
-    // 現在地から直線距離が最も短い未訪問棚へ進む最近傍法です。
+    // 現在地から直角経路が最も短い未訪問棚へ進む最近傍法です。
     pending.sort((a,b)=>distance(a)-distance(b));
     const id=pending.shift();
     route.push(id);
@@ -1853,7 +1937,7 @@ function drawRoute() {
   stopNumbers=new Map(route.map((id,index)=>[id,index+1]));
   drawCart();
   info.hidden=false;
-  info.textContent=route.length ? "出入口 → "+route.map((id,index)=>(index+1)+". "+labelOf("shelves",id)).join(" → ")+"（直線距離の目安）" : "";
+  info.textContent=route.length ? "出入口 → "+route.map((id,index)=>(index+1)+". "+labelOf("shelves",id)).join(" → ")+"（直角経路の目安）" : "";
   if (route.length<targets.length) info.textContent+=" 未配置の棚 "+(targets.length-route.length)+"件はリスト末尾に表示します。";
   if (!route.length || layout) return;
   const [scale,col,row]=state.image ? el("area").value.split(",").map(Number) : [1,0,0];
@@ -1866,7 +1950,11 @@ function drawRoute() {
     return part;
   }
   const layer=shape("svg",{class:"route-overlay",viewBox:"0 0 "+width+" "+height,"aria-hidden":"true"});
-  const coords=path.map(p=>p.x+","+p.y).join(" ");
+  // 折れ点はガイド線にだけ足します。番号を付ける訪問点は元のままです。
+  const stops=[start,...route.map(id=>points.get(id))];
+  const corners=[start];
+  for (let i=1;i<stops.length;i++) corners.push(...bends(stops[i-1],stops[i]),stops[i]);
+  const coords=corners.map(project).map(p=>p.x+","+p.y).join(" ");
   for (const [stroke,size] of [["#09090b",4],["#fafafa",1.75]]) {
     layer.append(shape("polyline",{points:coords,fill:"none",stroke,"stroke-width":size,"stroke-dasharray":"5 5","stroke-linecap":"round"}));
   }
@@ -1978,6 +2066,78 @@ el("ideaForm").onsubmit=async event=>{
   } finally {el("saveIdea").disabled=false;}
 };
 
+// テーマは端末内の表示設定です。倉庫の保存データや操作履歴には含めません。
+function showTheme() {
+  const dark=document.documentElement.dataset.theme==="dark";
+  for (const id of ["themeToggle","loginTheme"]) {
+    const button=el(id);
+    button.title=dark?"ライトモードに切り替える":"ダークモードに切り替える";
+    button.setAttribute("aria-label",button.title);
+    withIcon(button,dark?"sun":"moon","");
+    button.onclick=()=>{
+      const choice=dark?"light":"dark";
+      document.documentElement.dataset.theme=choice;
+      try {localStorage.setItem("vernard-theme",choice);} catch {}
+      showTheme();
+    };
+  }
+}
+showTheme();
+
+// 出入口は設定の下書きに置き、設定の保存と同時に既存のrouteOriginとして共有します。
+function positionOrigin() {
+  const marker=el("originSurface").querySelector(".origin-marker");
+  if (!marker) return;
+  marker.style.left=draft.values.routeOrigin.x+"%";
+  marker.style.top=draft.values.routeOrigin.y+"%";
+}
+function previewOrigin() {
+  const surface=el("originSurface");
+  surface.replaceChildren();
+  if (surface.hidden || !draft) return;
+  const config=draft.values;
+  if (config.image) {
+    const plan=imageSurface(surface,config.image);
+    for (const shelf of config.shelves) {
+      const pin=config.pins[shelf.id];
+      if (!pin) continue;
+      const tag=node("span",shelf.name,"pin");
+      tag.style.left=pin.x+"%";
+      tag.style.top=pin.y+"%";
+      plan.append(tag);
+    }
+  } else {
+    const grid=node("div","","origin-grid");
+    grid.append(node("div",config.marks[0],"landmark"));
+    config.shelves.forEach((shelf,index)=>{
+      grid.append(node("div",shelf.name,"shelf"));
+      if (index+1===Math.ceil(config.shelves.length/2)) grid.append(node("div",config.marks[1],"landmark aisle"));
+    });
+    grid.append(node("div",config.marks[2],"landmark"));
+    surface.append(grid);
+  }
+  surface.append(node("span","","origin-marker"));
+  positionOrigin();
+}
+el("setOrigin").onclick=()=>{
+  const surface=el("originSurface");
+  surface.hidden=!surface.hidden;
+  el("setOrigin").setAttribute("aria-expanded",String(!surface.hidden));
+  el("originHint").textContent=surface.hidden?"":"出入口をタップし、設定を保存してください。";
+  previewOrigin();
+};
+el("originSurface").onclick=event=>{
+  const box=el("originSurface").getBoundingClientRect();
+  if (!box.width || !box.height || !draft) return;
+  const percent=(offset,size)=>Math.max(0,Math.min(100,Math.round(offset/size*10000)/100));
+  const x=percent(event.clientX-box.left,box.width);
+  const y=percent(event.clientY-box.top,box.height);
+  draft.values.routeOrigin={x,y};
+  el("originX").value=x;
+  el("originY").value=y;
+  positionOrigin();
+  el("originHint").textContent="出入口を指定しました。「設定を保存」で確定します。";
+};
 // 起動時は必ずゲートを表示。前回の通常倉庫は裏で接続し、同じ担当者なら開始の1タップで入れます。
 try { el("secret").value=localStorage.getItem("vernard-warehouse") || ""; } catch {}
 if (el("secret").value) join();
