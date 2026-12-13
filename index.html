@@ -174,15 +174,81 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 .access.high {background:#fef3c7;color:#92400e}
 #cashTo {background:var(--bg)} #cashPlan {width:100%;min-width:0}
 #planSummary {font-size:13px;color:#475569;margin-top:4px}
+
+/* 黒を基調に、カードと入力欄を明度差で区別します。警告・残数・選択中の棚には状態色を使います。 */
+:root {color-scheme:dark;--bg:#09090b;--paper:#121215;--field:#18181b;--line:#27272a;--ink:#fafafa;--muted:#a1a1aa;--blue:#fafafa;--shadow:0 6px 24px #0002}
+body {min-height:100dvh;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.gated :is(header,.toolbar,main,.radar-wrap),body:not(.gated) #gate {display:none!important}
+#gate {display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:32px 18px}
+.gate-inner {width:min(100%,408px);min-width:0}
+.wordmark {display:flex;align-items:center;justify-content:center;gap:13px;font-size:28px;letter-spacing:.085em;font-weight:800;margin-bottom:28px;line-height:1}
+.mark {display:inline-block;flex:none;width:1.28em;height:1.1em;background:#fafafa;clip-path:polygon(0 0,26% 0,50% 55%,74% 0,100% 0,54% 100%,46% 100%)}
+.gate-card {padding:clamp(20px,6vw,34px);border-radius:18px;box-shadow:0 20px 65px #0006}
+.gate-card h2 {font-size:20px;margin-bottom:24px;letter-spacing:.01em}
+#join {display:block} #join label,#gateOperator label {display:block;font-size:13px;color:#d4d4d8;font-weight:550}
+.credentials {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+#secret {margin:0;letter-spacing:.09em;min-width:0}
+#gateMessage {margin:9px 0 22px;color:var(--muted);font-size:12px;min-height:20px}
+#gateOperator #operator {margin-top:8px;width:100%;min-height:46px;font-size:16px;padding:9px 12px}
+#startWork {width:100%;margin-top:24px;min-height:48px;font-size:15px}
+input,textarea,select,#operator,#secret,#cashTo {background:var(--field);color:var(--ink);border:1px solid var(--line);caret-color:white}
+button,#join button {background:#fafafa;color:#09090b;font-weight:700;border:1px solid transparent}
+button:disabled {background:#242427;color:#909098;border-color:#303035;opacity:1;cursor:not-allowed}
+#join button,#logout,.toolbar button,.edit,#export,#newShelf,#newLevel,#historyCsv,#cashClose,#sampleCsv {background:var(--field);color:#e4e4e7;border:1px solid var(--line)}
+#join button {padding-inline:18px}
+#logout {font-size:12px;min-height:36px;padding:5px 10px;white-space:nowrap}
+#logout:disabled,.toolbar button:disabled {opacity:.45}
+:where(button,input,select,textarea,summary):focus-visible {outline:2px solid #a1a1aa;outline-offset:2px}
+.mast,.nav-shell,nav button {background:var(--bg)}
+h1 {font-weight:800;letter-spacing:.045em}.app-name {color:#a1a1aa;font-size:14px;font-weight:500;letter-spacing:0}
+.status-row {border-color:var(--line);justify-content:space-between}
+#sync,#connected,.operator {color:var(--muted)}#sync {font-variant-numeric:tabular-nums}
+nav button {color:#a1a1aa;border:0;border-bottom:2px solid transparent}
+nav button[aria-pressed="true"] {background:var(--paper);color:white;border-bottom-color:#fafafa}
+.section-icon,.more,#pinTools,.consent,#cashDialog #mailDraft,.metrics>div {background:var(--field)}
+h3,label,.landmark,#history small {color:#d4d4d8}
+#map:not(.photo) {background-color:#0d0d10;background-image:radial-gradient(#27272a .8px,transparent .8px);border-color:var(--line)}
+.aisle {background:#151518;border-color:#3f3f46;color:#a1a1aa}
+.shelf {background:#202025;color:#e4e4e7;border-color:#36363b}
+#map .stock,#unplaced .stock {background:#103a2a;color:#a7f3d0;border-color:#22664c}
+#map .vacant,#unplaced .vacant {background:#26262b;color:#c4c4cb}
+#map .reorder,#unplaced .reorder {outline-color:#fb923c}
+#map .hit,#unplaced .hit,#map .pick,#unplaced .pick {background:#ef4444;color:#09090b;border-color:#fca5a5;box-shadow:0 0 16px #ef444490}
+@keyframes beacon {50% {transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 18px 5px #ef444499}}
+.selected,#all[aria-pressed="true"] {outline:2px solid #a5b4fc}
+#shortage,.minor,.badge,.caution,.access.back,.editrow button,#members button {background:#37171d;border:1px solid #63252f;color:#fda4af}
+#shortage[aria-pressed="true"] {background:#991b1b;color:white}
+.guide,#notice {background:#172033;color:#c7d9ff;border-color:#293c5e}
+.access {background:#103a2a;color:#a7f3d0}.access.high {background:#392b12;color:#fde68a}
+.sold {background:#161619;color:#a1a1aa}
+#notesDialog,#cashDialog {background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#planSummary {color:var(--muted)}
+@media(max-width:650px){.app-name{display:none}h1{font-size:14px}#logout{font-size:11px;padding-inline:6px}.status-row{flex-wrap:wrap}nav button{min-width:0;font-size:clamp(9px,2.6vw,12px);flex-direction:column;padding:5px 0}#workOperator .operator{font-size:11px}#sync{font-size:11px}}
+@media(max-width:360px){#workOperator .operator{font-size:0;gap:0}#operator{width:116px}.wordmark{font-size:24px}}
 </style>
 </head>
-<body>
+<body class="gated">
+<!-- ログイン中は作業用の画面をまとめて隠します。担当者の選択欄は接続後も同じ要素を使います。 -->
+<div id="gate">
+  <div class="gate-inner">
+    <div class="wordmark"><i class="mark" aria-hidden="true"></i>VER-NARD</div>
+    <section class="gate-card" aria-labelledby="gateTitle">
+      <h2 id="gateTitle">倉庫にログイン</h2>
+      <form id="join">
+        <label for="secret">倉庫ID（合言葉）</label>
+        <div class="credentials"><input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160"><button>接続</button></div>
+      </form>
+      <p id="gateMessage" role="status">空欄で接続するとデモ倉庫を開きます。</p>
+      <div id="gateOperator"><label class="operator">担当者名<select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
+      <button id="startWork" disabled>作業を開始する →</button>
+    </section>
+  </div>
+</div>
 <header>
 <div class="mast"><div class="mast-inner">
-<div class="brand-row"><h1><span class="brand-symbol" aria-hidden="true">▦</span>VER-NARD | 倉庫在庫ロケーション検索</h1>
-<!-- detailsは標準の開閉部品です。キーボードでも使え、接続処理には変更を加えません。 -->
-<details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
-<div class="status-row"><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p></div>
+<div class="brand-row"><h1><i class="mark" aria-hidden="true"></i>VER-NARD <span class="app-name">| 倉庫在庫ロケーション検索</span></h1>
+<button id="logout">🔄 倉庫切替 / ログアウト</button></div>
+<div class="status-row"><div id="workOperator"></div><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true">🔍</span>検索・出庫</button><button id="addTab" aria-pressed="false"><span aria-hidden="true">📦</span>在庫登録</button><button id="teamTab"><span aria-hidden="true">👥</span>スタッフ</button><button id="settingsTab"><span aria-hidden="true">⚙️</span>設定</button><button id="historyTab"><span aria-hidden="true">🕒</span>履歴</button><button id="analyticsTab"><span aria-hidden="true">📊</span>管理分析</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled>↩ 元に戻す</button><button id="redo" disabled>↪ やり直す</button></div></div>
@@ -191,7 +257,7 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 <button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><div id="cart" hidden><button id="cartBar" aria-expanded="false"></button><div id="cartList" hidden></div></div>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2><span class="section-icon" aria-hidden="true">🔍</span>在庫を検索</h2>
-<label>商品名<input type="search" id="query" placeholder="商品名で検索"></label>
+<label>商品名<input type="search" id="query"></label>
 <h3>棚の見取り図</h3><div id="mapTools" hidden>
 <label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
 
@@ -202,13 +268,13 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 <button id="export">在庫データをCSVで保存</button></section>
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
 <section id="addPage" hidden><h2><span class="section-icon" aria-hidden="true">📦</span>在庫登録</h2><form id="entry">
-<label>商品名<input id="product" required placeholder="例：作業用手袋"></label>
+<label>商品名<input id="product" required></label>
 <div class="pair"><label>棚番号<select id="location"></select></label>
 <label>段数<select id="level" required><option value="">選択</option></select></label></div>
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
-<label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><label>📍 場所の目印・見た目メモ（任意）<textarea id="newGuide" rows="2" maxlength="500" placeholder="入口から左奥の青い棚、白い箱入り"></textarea></label>
+<label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric"></label><label>📍 場所の目印・見た目メモ（任意）<textarea id="newGuide" rows="2" maxlength="500"></textarea></label>
 <label>保管状態<select id="newAccess"></select></label>
-<label>⚠️ 取り違え注意メモ（任意）<textarea id="newWarning" rows="2" maxlength="500" placeholder="隣に似たサイズのM5あり、色違い注意"></textarea></label><button>在庫を保存</button></form></section>
+<label>⚠️ 取り違え注意メモ（任意）<textarea id="newWarning" rows="2" maxlength="500"></textarea></label><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true">⚙️</span>倉庫の設定</h2><form id="settings"><label class="consent"><input id="allowAppraisal" type="checkbox">運営による余剰在庫の事前査定・現金化提案を許可する</label>
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
 <div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
@@ -231,14 +297,14 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 <p class="scope">最後の出庫から30日以上経過した商品と、取得履歴に出庫記録がない商品を表示します。</p><div id="idleList"></div>
 <h3>👥 スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
 <p id="notice" role="status"></p></main><dialog id="notesDialog" aria-labelledby="notesTitle"><h2 id="notesTitle">保管情報の編集</h2><p id="notesItem"></p>
-<form id="notesForm"><label>📍 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500" placeholder="入口から左奥の青い棚、白い箱入り"></textarea></label>
+<form id="notesForm"><label>📍 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
 <label>保管状態<select id="editAccess"></select></label>
-<label>⚠️ 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500" placeholder="隣に似たサイズのM5あり、色違い注意"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
+<label>⚠️ 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
 <dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の引き取り・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
 <form id="cashRequest">
 <label>希望プラン<select id="cashPlan"><option selected>① 販売代行・現金化（売上50%還元・初期費用0円）</option><option>② 法人買取・一括査定（スピード現金化）</option><option>③ 無料引き取り相談（※未開封・再販可能な規格品のみ対象／事前審査あり）</option></select></label>
 <p id="planSummary"></p><div class="request-fields"><label>会社名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
-<label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160" placeholder="例：03-1234-5678"></label>
+<label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160"></label>
 <label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" readonly value="vernard.office@gmail.com"></label>
 <label>依頼内容<textarea rows="8" id="mailDraft" readonly></textarea></label>
 <div class="request-actions"><button type="submit">✉️ メールソフトを開いて依頼を送信</button><button type="button" class="edit" id="copyMail">📋 依頼文をすべてコピー</button></div>
@@ -409,7 +475,66 @@ el("operator").onchange = () => {
 let view = "home", shelfId = "", imageJob = 0, encoding = false;
 const main = document.querySelector("main");
 const notice = message => { el("notice").textContent = message; };
-let accessMode="probe";
+// 通常倉庫だけを記憶します。入力途中の値とマスターキーは永続保存しません。
+let accessMode="idle";
+function updateGate() {
+  const ready=Boolean(state && accessMode==="warehouse" && !main.inert);
+  el("operator").disabled=!ready;
+  el("startWork").disabled=!ready || !el("operator").value;
+}
+function enterWorkspace() {
+  if (accessMode!=="master" && (!state || main.inert || !el("operator").value)) return;
+  el("workOperator").append(document.querySelector(".operator"));
+  document.body.classList.remove("gated");
+  el("secret").value="";
+  window.scrollTo(0,0);
+}
+el("startWork").onclick=enterWorkspace;
+el("operator").addEventListener("change",updateGate);
+// 切替・ログアウトでは古い通信の応答を無効化し、次の利用者に作業内容を表示しません。
+function logout() {
+  if (saving) return;
+  if (picks.length && !confirm("作業中のピッキングリストを閉じてログアウトしますか？")) return;
+  if (!leavePlacement()) return;
+  generation++;
+  accessMode="idle";
+  if (channel) client.removeChannel(channel).catch(()=>{});
+  channel=connectedTopic=state=draft=null;
+  secret="";
+  reading=live=false;
+  main.inert=true;
+  clearRadar();
+  picks=[];
+  undoStates.length=redoStates.length=events.length=0;
+  document.body.classList.add("gated");
+  el("gateOperator").append(document.querySelector(".operator"));
+  el("operator").replaceChildren(new Option("担当者を選択",""));
+  el("secret").value="";
+  preferredActor="";
+  try {
+    localStorage.removeItem("vernard-warehouse");
+    localStorage.removeItem("warehouse-operator");
+  } catch {}
+  el("gateMessage").textContent="空欄で接続するとデモ倉庫を開きます。";
+  updateGate();
+  window.scrollTo(0,0);
+}
+el("logout").onclick=logout;
+el("secret").oninput=()=>{
+  // 入力の途中で前の倉庫に入らないよう、再接続までは開始ボタンを無効にします。
+  if (accessMode!=="idle") {
+    generation++;
+    accessMode="idle";
+    reading=false;
+    main.inert=true;
+    if (channel) client.removeChannel(channel).catch(()=>{});
+    channel=connectedTopic=null;
+    state=null;
+    el("operator").replaceChildren(new Option("担当者を選択",""));
+  }
+  el("gateMessage").textContent="倉庫IDを確認して接続してください。";
+  updateGate();
+};
 function status(message) {
   el("sync").textContent = (accessMode==="master" ? "運営管理" : secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
 }
@@ -514,9 +639,9 @@ function showRadar(rows) {
   document.body.classList.add("master-view");
   el("radar").hidden=false;
 }
-el("radarExit").onclick=()=>{el("secret").value="";join();};
+el("radarExit").onclick=logout;
 async function refresh() {
-  if (reading || saving || document.hidden) return;
+  if (accessMode==="idle" || reading || saving || document.hidden) return;
   const current = generation;
   reading = true;
   status("同期中...");
@@ -527,6 +652,7 @@ async function refresh() {
       if (auth.authorized===true && Array.isArray(auth.rows)) {
         accessMode="master";
         showRadar(auth.rows);
+        if (document.body.classList.contains("gated")) enterWorkspace();
         el("connected").textContent="運営マスターとして接続中";
         status("同期済み");
         return;
@@ -539,17 +665,27 @@ async function refresh() {
     const first = !state;
     accept(data);
     if (first) {
-      const message="✅ 倉庫（"+secret+"）に接続しました！";
+      try {localStorage.setItem("vernard-warehouse",secret);} catch {}
+      const message=secret==="demo-warehouse" ? "デモ倉庫に接続しました。" : "倉庫に接続しました。";
       el("connected").textContent=message;
       notice(message);
     }
+    el("gateMessage").textContent=secret==="demo-warehouse" ? "デモ倉庫に接続済み" : "倉庫に接続済み";
+    updateGate();
     subscribe(data.topic);
     status(live ? "同期済み" : "定期同期中");
   } catch (error) {
     if (current === generation) {
+      if (accessMode==="master") {
+        logout();
+        el("gateMessage").textContent="接続を確認できません。もう一度接続してください。";
+        return;
+      }
       clearRadar();
+      el("gateMessage").textContent="接続エラー　"+error.message;
       el("connected").textContent="";
       main.inert = true;
+      updateGate();
       stackButtons();
       status("接続エラー ｜ " + error.message + "（再接続できます）");
     }
@@ -575,7 +711,8 @@ function join(event) {
   channel = connectedTopic = state = draft = null;
   reading = live = false;
   secret = el("secret").value.trim() || "demo-warehouse";
-  el("secret").value="";
+  el("gateMessage").textContent="倉庫に接続しています…";
+  updateGate();
   for (const id of ["map","results","shelves","levels","marks","count","location","level"]) el(id).replaceChildren();
   view="home";
   shelfId="";
@@ -620,6 +757,7 @@ async function save(next, detail, success, initialRegistration=false, direction=
   saving = true;
   stackButtons();
   main.inert = true;
+  el("logout").disabled=true;
   el("join").querySelector("button").disabled = true;
   status("同期中...");
   try {
@@ -641,6 +779,7 @@ async function save(next, detail, success, initialRegistration=false, direction=
   } finally {
     saving = false;
     stackButtons();
+    el("logout").disabled=false;
     el("join").querySelector("button").disabled = false;
     refresh();
   }
@@ -1526,8 +1665,10 @@ async function copyCash(field) {
 el("copyMail").onclick=()=>{if(validSender()){updateCashPreview();copyCash(el("mailDraft"));}};
 el("copyListing").onclick=()=>copyCash(el("listingDraft"));
 
-// 最初の起動は公開デモに接続します。実在庫は契約先専用の合言葉で登録してください。
-join();
+// 起動時は必ずゲートを表示。前回の通常倉庫は裏で接続し、同じ担当者なら開始の1タップで入れます。
+try { el("secret").value=localStorage.getItem("vernard-warehouse") || ""; } catch {}
+if (el("secret").value) join();
+else updateGate();
 </script>
 </body>
 </html>
