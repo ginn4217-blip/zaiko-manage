@@ -225,7 +225,7 @@ h3,label,.landmark,#history small {color:#d4d4d8}
 #map .hit,#unplaced .hit,#map .pick,#unplaced .pick {background:#ef4444;color:#09090b;border-color:#fca5a5;box-shadow:0 0 16px #ef444490}
 @keyframes beacon {50% {transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 18px 5px #ef444499}}
 .selected,#all[aria-pressed="true"] {outline:2px solid #a5b4fc}
-#shortage,.minor,.badge,.caution,.access.back,.editrow button,#members button {background:#37171d;border:1px solid #63252f;color:#fda4af}
+#shortage,.minor,.badge,.caution,.access.back,.editrow button,#members .minor {background:#37171d;border:1px solid #63252f;color:#fda4af}
 #shortage[aria-pressed="true"] {background:#991b1b;color:white}
 .guide,#notice {background:#172033;color:#c7d9ff;border-color:#293c5e}
 .access {background:#103a2a;color:#a7f3d0}.access.high {background:#392b12;color:#fde68a}
@@ -317,7 +317,7 @@ nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 :root:not([data-theme="dark"]) :is(#map,#unplaced) .stock {background:#dcfce7;color:#14532d;border-color:#86efac}
 :root:not([data-theme="dark"]) :is(#map,#unplaced) .vacant {background:#e4e4e7;color:#3f3f46}
 :root:not([data-theme="dark"]) :is(#map,#unplaced) :is(.pick,.hit) {background:#ef4444;color:#09090b;border-color:#ef4444}
-:root:not([data-theme="dark"]) :is(.caution,.access.back,.badge,#shortage,.minor,.editrow button,#members button) {color:#9f1239;background:#fff1f2;border-color:#fecdd3}
+:root:not([data-theme="dark"]) :is(.caution,.access.back,.badge,#shortage,.minor,.editrow button,#members .minor) {color:#9f1239;background:#fff1f2;border-color:#fecdd3}
 :root:not([data-theme="dark"]) #shortage[aria-pressed=true] {background:#9f1239;color:white}
 :root:not([data-theme="dark"]) :is(.guide,#notice) {background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
 :root:not([data-theme="dark"]) .access.front {background:#dcfce7;color:#14532d}
@@ -382,10 +382,37 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 #pathSurface .pin {font-size:11px;min-height:0;padding:2px 4px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 #pathSurface .way-index {position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:#2563eb;color:white;font-size:11px;width:21px;line-height:21px;text-align:center;z-index:7}
 @media(max-width:430px){#results .stock-buttons button {padding:3px 6px}.stock-line {gap:3px}.stock-line small {padding:1px 3px}.stock-summary {min-width:0}.stock-line strong {font-size:13px}}
+/* 配色は既存のテーマ変数に従い、狭い端末では操作だけを次の段に送ります。 */
+.panel{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(440px,94vw);max-height:88dvh;overflow-wrap:anywhere}
+.panel::backdrop{background:#09090b88}
+.panel button,#members button{margin:8px 6px 0 0}
+#pinError{color:#dc4545}#loginPin{letter-spacing:.4em}
+#help{border:1px solid var(--line);background:var(--paper);color:var(--ink);width:34px;min-height:34px;padding:0;display:grid;place-items:center}
+#members details{padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#members summary{cursor:pointer;font-size:14px;font-weight:600}
+nav{grid-template-columns:repeat(var(--tabs,10),minmax(0,1fr))}
+#results article{grid-template-columns:minmax(0,1fr) auto auto;gap:16px;padding:16px 0}
+#results .product-link{cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.product-link strong{font-size:16px;display:block;margin-bottom:4px}
+#results .stock-line{flex-wrap:wrap}
+#results .stock-line span{white-space:normal;font-size:13px;color:var(--ink)}
+#results .stock-line small{font-size:10px}
+.amount{font-size:25px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.amount small{font-size:12px;margin-left:4px}
+#cartList article,.sheetHead{display:grid;grid-template-columns:30px minmax(0,1fr) 44px 38px;align-items:center;gap:6px;font-size:14px}
+.sheetHead{padding:9px 0;color:var(--muted);background:var(--bg);font-size:12px}
+#cartList article.checked{background:var(--bg)}
+#cartList input{width:23px;height:23px;margin:auto;accent-color:var(--ink)}
+#cartList summary{cursor:pointer;overflow-wrap:anywhere}#cartList summary strong{display:block}
+#cartList b,.sheetHead{text-align:center}
+@media(max-width:900px){nav{grid-template-columns:repeat(min(5,var(--tabs,5)),minmax(0,1fr))}}
+@media(max-width:560px){#results article{grid-template-columns:minmax(0,1fr) auto;gap:8px}#results .stock-buttons{grid-column:1/-1;justify-content:flex-end}#results .stock-buttons button{padding-inline:14px}.header-tools{flex-wrap:wrap}}
+
 </style>
 </head>
 <body class="gated">
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
+<path id="i-help" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2c-1 .8-2 1-2 3M12 17v.2"/>
 <path id="i-search" d="M20.5 20.5 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/>
 <path id="i-box" d="M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/>
 <path id="i-team" d="M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4a4 4 0 0 1 0 7.5 M18 15q4 1 4 6"/>
@@ -401,7 +428,7 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <path id="i-mail" d="M2 5h20v14H2Z M2 5l10 8L22 5"/>
 <path id="i-copy" d="M8 8h13v13H8Z M4 16H3V3h13v1"/>
 <path id="i-cash" d="M2 5h20v14H2Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1M19 12h-.1"/>
-<path id="i-cart" d="M2 3h3l3 13h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/>
+<path id="i-cart" d="M5 3h14v18H5z M8 8l1 1 2-2 M13 8h3 M8 14l1 1 2-2 M13 14h3"/>
 <path id="i-shield" d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/>
 <path id="i-trend" d="M3 17l6-6 4 4 8-9 M14 6h7v7"/>
 <path id="i-book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
@@ -423,6 +450,7 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
       </form>
       <p id="gateMessage" role="status"></p>
       <div id="gateOperator"><label class="operator" for="operator"><span>担当者名</span><select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
+<label id="pinField" hidden>個人PINコード<input type="password" id="loginPin" autocomplete="off" inputmode="numeric" maxlength="4"><small id="pinError" role="alert"></small></label>
       <button id="startWork" disabled>作業を開始する <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg></button>
       <button type="button" id="demoLogin">デモ倉庫で試す</button>
     </section>
@@ -454,15 +482,15 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <header>
 <div class="mast"><div class="mast-inner">
 <div class="brand-row"><h1><i class="mark" aria-hidden="true"></i>VER-NARD <span class="app-name">| 倉庫在庫ロケーション検索</span></h1>
-<div class="header-tools"><button id="logout"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-exit"/></svg> 倉庫切替 / ログアウト</button><button type="button" id="themeToggle"></button></div></div>
+<div class="header-tools"><button id="help" aria-label="使い方ガイド" title="使い方ガイド"></button><button id="logout"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-exit"/></svg> 倉庫切替 / ログアウト</button><button type="button" id="themeToggle"></button></div></div>
 <div class="status-row"><div id="workOperator"></div><p role="status" id="sync">同期中...</p></div>
 <p id="connected" role="status"></p></div></div>
-<div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="pickingTab" aria-label="ピッキングリスト"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> <b id="pickCount">0</b></span>ピッキングリスト</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button><button id="notebookTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg>連絡ノート</button><button id="rackTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg>棚・段管理</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button></nav></div></header>
+<div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="pickingTab" aria-label="ピッキングリスト"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> <b id="pickCount">0</b></span>ピッキングリスト</button><button id="notebookTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg>連絡ノート</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="rackTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg>棚・段管理</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg> 元に戻す</button><button id="redo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-redo"/></svg> やり直す</button></div></div>
 <div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><h3>マスター管理レーダー</h3>
 <p class="scope">査定を許可した契約倉庫の現在庫を、倉庫別・数量の多い順に表示します。余剰目安は現在庫から発注点を引いた個数です。</p>
-<button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキングリスト</h2><div id="pickMap"></div>
-<div id="cart"><p id="cartBar"></p><div id="cartList"></div></div><button id="finishAll">一括出庫を完了</button></section>
+<button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキング作業表</h2><div id="pickMap"></div>
+<div id="cart"><p id="cartBar"></p><div class="sheetHead" id="sheetHead"><span>順</span><span>棚・段 ／ 商品名</span><span>数量</span><span>完了</span></div><div id="cartList"></div></div><button id="finishAll">一括出庫を完了</button></section>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
 <section id="searchPage"><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>在庫を検索</h2>
 <label>商品名<input type="search" id="query"></label>
@@ -472,7 +500,7 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <div id="pinTools" hidden><strong id="moving"></strong><p>置きたい位置をタップしてください。</p><button id="ocr">この棚の文字を画像から探す</button>
 <button id="commitPins">位置を保存</button><button id="cancelPins" class="edit">取り消す</button></div></div><div id="map"></div><p class="scope" id="routeInfo" hidden></p><div id="unplaced" class="actions"></div>
 </div></div><small id="legend"><span class="key-stock">在庫あり</span><span class="key-empty">空き棚</span><span class="key-low">要発注</span></small><div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
-<div class="actions"><h3 id="count">検索結果</h3><button id="moveShelf" hidden></button></div><label id="sortLabel" hidden>並び替え<select id="sortRows"><option value="easy">取り出しやすい順</option><option value="name">50音順</option><option value="shelf">棚番号順</option><option value="desc">数量多い順</option><option value="asc">数量少ない順</option></select></label><div id="results"></div>
+<div class="actions"><h3 id="count">検索結果</h3><button id="moveShelf" hidden></button></div><label id="sortLabel" hidden>並び替え<select id="sortRows"><option value="easy">取り出しやすい順</option><option value="name">50音順</option><option value="shelf">棚番号順</option><option value="desc">数量多い順</option><option value="asc">数量少ない順</option></select></label><small id="rowHint" class="scope" hidden></small><div id="results"></div>
 <button id="export">在庫データをCSVで保存</button></section>
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
 <section id="addPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</h2><form id="entry">
@@ -506,7 +534,7 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
 <button>棚・段を保存</button></form></section>
 <section id="notebookPage" hidden><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg> 連絡ノート</h2>
-<form id="noteForm"><label>カテゴリ<select id="noteKind"><option>申し送り</option><option>倉庫内の改善提案</option><option>ピンの位置ズレ</option><option>探しにくい商品</option></select></label>
+<form id="noteForm"><strong id="noteAuthor"></strong>
 <label>共有する内容<textarea id="noteBody" rows="3" maxlength="4000" required></textarea></label>
 <button>連絡ノートに投稿</button></form><h3>この倉庫の投稿</h3><div id="ideaList"></div></section>
 <section id="manualPage" hidden>
@@ -516,10 +544,10 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <label>タイトル<input id="manualTitle" required maxlength="120"></label>
 <label>カテゴリ<input id="manualCategory" list="manualCategories" required maxlength="60"></label><datalist id="manualCategories"></datalist>
 <label>作業手順・注意点（1行に1ステップ）<textarea id="manualBody" required maxlength="12000" rows="7"></textarea></label>
-<label class="consent"><input type="checkbox" id="important">重要・ピン留め（上部に固定表示）</label><button>マニュアルを保存</button></form></details>
+<label class="consent"><input type="checkbox" id="important">重要・ピン留め（上部に固定表示）</label><button>マニュアルを保存</button><button class="edit" type="reset">取り消す</button></form></details>
 <label>タイトル・カテゴリ・本文を検索<input type="search" id="manualSearch"></label>
 <div class="actions" id="categoryFilters"></div><div id="manualList"></div></section>
-<section id="teamPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><button>追加</button></form><div id="members"></div></section>
+<section id="teamPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ名簿</h2><form id="addStaff"><label>スタッフ名<input id="staffName" required maxlength="60"></label><div class="pair"><label>役割<select id="newRole"><option value="staff">一般スタッフ</option><option value="leader">リーダー</option><option value="admin">管理者</option></select></label><label>個人PIN（任意）<input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></label></div><button>追加</button></form><p class="scope">PINは数字4桁です。管理者の初期PINは運用前に変更してください。</p><div id="members"></div></section>
 <section id="historyPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>操作履歴</h2><p>最新300件</p><button id="historyCsv">履歴をCSVで保存</button><div id="history"></div></section><section id="analyticsPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</h2>
 <div class="metrics">
 <div><span>総在庫数</span><strong id="itemTotal"></strong><small id="itemKinds"></small></div>
@@ -538,6 +566,8 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <label>気づいたこと・改善したいこと<textarea id="ideaBody" required rows="4" maxlength="4000"></textarea></label>
 <p class="scope">宛先　vernard.office@gmail.com</p><div class="actions"><button id="saveIdea"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mail"/></svg> メールを開く</button><button type="button" id="copyIdea" class="edit">文面をコピー</button></div></form>
 <p class="scope" id="ideaStatus" role="status"></p><details id="previousReports"><summary>以前の共有済み報告</summary><div id="reportArchive"></div></details></dialog>
+<dialog class="panel" id="guideDialog" aria-label="使い方ガイド"><h2>ピッキングの流れ</h2><ol class="steps"><li>商品を検索し、必要な個数分「リストへ追加」を押します。</li><li>ピッキングリストの地図で推奨ルートを確認し、棚順に商品と数量を照合してチェックします。</li><li>全件のチェック後に「一括出庫を完了」を押します。確認後、在庫と作業表が同時に更新されます。</li></ol><form method="dialog"><button>閉じる</button></form></dialog>
+<dialog class="panel" id="productDialog" aria-labelledby="productHeading"><h2 id="productHeading"></h2><div id="productInfo"></div><form method="dialog"><button class="edit">閉じる</button></form></dialog>
 <dialog id="notesDialog" aria-labelledby="notesTitle"><h2 id="notesTitle">保管情報の編集</h2><p id="notesItem"></p>
 <form id="notesForm"><label>よみがな（50音順・任意）<input id="editReading" maxlength="160"></label><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
 <label>保管状態<select id="editAccess"></select></label>
@@ -545,7 +575,7 @@ nav {grid-template-columns:repeat(10,minmax(0,1fr))}
 <dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の販売代行・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
 <form id="cashRequest">
 <label>希望プラン<select id="cashPlan"><option selected>① 販売代行・現金化（売上50%還元・初期費用0円）</option><option>② 法人買取・一括査定（スピード現金化）</option></select></label>
-<p id="planSummary"></p><div class="request-fields"><label>会社名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
+<p id="planSummary"></p><p class="caution" id="companyHint" hidden>倉庫ID（合言葉）が入力されています。依頼文に含まれるため、送信・コピーの前に会社名への変更をおすすめします。</p><div class="request-fields"><label>会社名・倉庫名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
 <label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160"></label>
 <label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" readonly value="vernard.office@gmail.com"></label>
 <label>依頼内容<textarea rows="8" id="mailDraft" readonly></textarea></label>
@@ -735,24 +765,77 @@ const main = document.querySelector("main");
 const notice = message => { el("notice").textContent = message; };
 // 通常倉庫だけを記憶します。入力途中の値とマスターキーは永続保存しません。
 let accessMode="idle";
+// 名簿は従来の名前配列も読み取ります。管理者がいない旧名簿は先頭の人を初期管理者にします。
+// これは端末内の操作制限です。サーバー側のユーザー認証・認可とは別です。
+const roleNames={staff:"一般スタッフ",leader:"リーダー",admin:"管理者"};
+let session=null,roomLabel="",editingManual=null;
+const member=()=>state?.staff?.find(m=>m.name===el("operator").value);
+const admin=()=>session?.role==="admin";
+const writer=()=>admin()||session?.role==="leader";
+const allowed=id=>admin() || ["search","notebook","manual","picking"].includes(id) || id==="add" && writer();
+function permissions(){
+  for(const b of document.querySelectorAll("nav button")) b.hidden=!allowed(b.id.slice(0,-3));
+  document.querySelector("nav").style.setProperty("--tabs",admin()?10:writer()?5:4);
+  el("manualEditor").hidden=!writer();
+  el("rowHint").textContent=admin()?"商品名を押すと詳細の確認・数量の訂正ができます。":"商品名を押すと保管情報を確認できます。";
+  el("noteAuthor").textContent=session?.name||"";
+  el("workOperator").title=roleNames[session?.role]||"";
+  el("operator").disabled=true;
+  drawTeam();
+  drawManuals();
+  tab("search");
+}
+// 担当者ごとに異なる乱数を加え、PINそのものを倉庫文書や履歴に残さず照合します。
+async function digestPin(pin,salt){
+  const bytes=s=>new TextEncoder().encode(s);
+  const key=await crypto.subtle.importKey("raw",bytes(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:bytes(salt),iterations:600000,hash:"SHA-256"},key,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+function resetPin(){
+  el("loginPin").value="";
+  el("pinError").textContent="";
+  el("pinField").hidden=!(member()?.initial || member()?.hash);
+}
+el("loginPin").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el("startWork").click();}};
+el("help").onclick=()=>el("guideDialog").showModal();
+withIcon(el("help"),"help","");
+
 function updateGate() {
   const ready=Boolean(state && accessMode==="warehouse" && !main.inert);
-  el("operator").disabled=!ready;
+  el("operator").disabled=!ready || !!session;
   el("startWork").disabled=!ready || !el("operator").value;
 }
-function enterWorkspace() {
-  if (accessMode!=="master" && (!state || main.inert || !el("operator").value)) return;
+async function enterWorkspace() {
+  if(accessMode!=="master"){
+    const m=member(),pin=el("loginPin").value;
+    if(!m || main.inert || session || accessMode!=="warehouse")return;
+    try{
+      const ok=m.initial?pin==="0000":!m.hash || (/^[0-9]{4}$/.test(pin) && await digestPin(pin,m.salt)===m.hash);
+      if(m!==member() || main.inert || session)return;
+      if(!ok){el("pinError").textContent="個人PINコードが違います。";el("loginPin").select();return;}
+    }catch{el("pinError").textContent="PINを確認できません。HTTPSで開いてください。";return;}
+    session={...m};
+    resetPin();
+    permissions();
+  }
+
   el("workOperator").append(document.querySelector(".operator"));
   document.body.classList.remove("gated");
   el("secret").value="";
   window.scrollTo(0,0);
 }
 el("startWork").onclick=enterWorkspace;
+el("operator").addEventListener("change",resetPin);
 el("operator").addEventListener("change",updateGate);
 // 切替・ログアウトでは古い通信の応答を無効化し、次の利用者に作業内容を表示しません。
 function logout() {
   if (saving) return;
   if (!leavePlacement()) return;
+  session=null;
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  el("pinField").hidden=true;
+  el("loginPin").value="";
   generation++;
   accessMode="idle";
   resetKnowledge();
@@ -787,7 +870,7 @@ el("secret").oninput=()=>{
     main.inert=true;
     if (channel) client.removeChannel(channel).catch(()=>{});
     channel=connectedTopic=null;
-    state=null;
+    state=null;resetPin();
     el("operator").replaceChildren(new Option("担当者を選択",""));
   }
   el("gateMessage").textContent="倉庫IDを確認して接続してください。";
@@ -841,7 +924,21 @@ function accept(data,ownWrite=false) {
     events=data.history;
     state = data.doc;
     // 旧版の倉庫には新しいキーがありません。読み込み時はメモリ内だけで既定値を補います。
+    roomLabel=data.radar_label || state.radar_label || secret;
+    el("productDialog").close();
     state.staff ??= ["管理者","スタッフA","スタッフB"];
+    if(!state.staff.length)state.staff=["管理者"];
+    const oldAdmin=state.staff.includes("管理者")?"管理者":state.staff[0];
+    state.staff=state.staff.map(person=>typeof person==="string"?
+      {name:person,role:person===oldAdmin?"admin":"staff",initial:person===oldAdmin}:person);
+    // 他端末で本人の役割やPINが変わった場合は、開いている画面を閉じ、再認証を求めます。
+    if(session){
+      const current=state.staff.find(m=>m.name===session.name);
+      if(!current || ["role","hash","initial","salt"].some(k=>current[k]!==session[k])){
+        if(ownWrite && current?.role===session.role)session={...current};
+        else {location.reload();return;}
+      }
+    }
     state.image ??= "";
     state.pins ??= {};
     // 旧倉庫には追加項目がないため、既存のdocを読み込んでから初期値を補います。
@@ -851,8 +948,12 @@ function accept(data,ownWrite=false) {
     drawManuals();
     drawIdeas();
     state.allowAppraisal ??= true;
-    el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(name => new Option(name,name)));
-    el("operator").value = state.staff.includes(preferredActor) ? preferredActor : "";
+    const previous=member();
+    el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(m=>new Option(m.name,m.name)));
+    el("operator").value=session?.name||preferredActor;
+    if(!session && !previous)resetPin();
+    el("pinField").hidden=!(member()?.initial || member()?.hash);
+
     // サーバーが日時の新しい順に返す履歴を、安全なテキストとして表示します。
     el("history").replaceChildren();
     for (const event of data.history) {
@@ -970,6 +1071,7 @@ function join(event) {
   el("secret").removeAttribute("aria-invalid");
   if (saving) return;
   if (!leavePlacement()) return;
+  session=null;resetPin();el("pinField").hidden=true;
   picks=[];
   stopNumbers.clear();
   el("cart").hidden=true;
@@ -1026,7 +1128,7 @@ setInterval(refresh,5000);
 // サーバーが受理するまでは画面上の数量を変更しません。書込みを自動再送すると
 // 電波切断直前に成功した出庫を二重計上するので、失敗時は読み直すだけにします。
 function requireOperator() {
-  if (el("operator").value) return true;
+  if(session && session.name===el("operator").value)return true;
   alert("操作する担当者を上部の名簿から選んでください。");
   el("operator").scrollIntoView({block:"center"});
   el("operator").focus({preventScroll:true});
@@ -1034,9 +1136,17 @@ function requireOperator() {
 }
 async function save(next, detail, success, initialRegistration=false, direction="edit") {
   if (saving || main.inert) return;
-  // 初回のスタッフ追加だけは、担当者がまだ決まっていないため管理者名で記録できます。
-  if (!initialRegistration && !requireOperator()) return;
-  const actor=el("operator").value || "管理者";
+  if(!requireOperator())return;
+  const actor=session.name;
+  // タブ非表示に加え、共有データの保存時にも変更した項目を検査します。
+  if(!admin()){
+    const keys=writer()?["rows","feedbacks","pickingList","manuals"]:["rows","feedbacks","pickingList"];
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(Object.keys({...state,...next}).some(k=>!keys.includes(k)&&!equal(next[k],state[k])))return notice("管理者のみ変更できます。");
+    if(!writer() && direction==="edit" && (next.rows.length!==state.rows.length || next.rows.some((r,i)=>r.qty>state.rows[i].qty || !equal({...r,qty:state.rows[i].qty},state.rows[i]))))return notice("在庫の訂正には管理者権限が必要です。");
+  }
+
+
   const before=structuredClone(state);
   saving = true;
   stackButtons();
@@ -1087,6 +1197,7 @@ for (const direction of ["undo","redo"]) {
   };
 }
 function tab(name) {
+  if(!allowed(name))return;
   if (name!=="search" && !leavePlacement()) return;
   for (const id of ["search","picking","add","manual","notebook","rack","team","settings","history","analytics"]) {
     el(id+"Page").hidden = id !== name;
@@ -1148,7 +1259,7 @@ function render() {
   const surface = state.image ? imageSurface(map,state.image) : map;
   el("mapTools").hidden=!state.image;
   el("pinTools").hidden=!layout;
-  el("moveShelf").hidden=view!=="shelf" || !state.image || Boolean(layout);
+  el("moveShelf").hidden=!admin() || view!=="shelf" || !state.image || Boolean(layout);
   if (!el("moveShelf").hidden) withIcon(el("moveShelf"),"pin",state.pins[shelfId] ? "この棚の位置を移動" : "地図に配置");
   if (layout) el("moving").textContent=labelOf("shelves",layout.id)+" の位置を編集中";
   el("legend").hidden=Boolean(query || picks.length);
@@ -1214,7 +1325,8 @@ function render() {
   drawRoute();
   const results=el("results");
   results.replaceChildren();
-  for (const id of ["results","count","export","sortLabel"]) el(id).hidden=view==="home";
+  for (const id of ["results","count","export","sortLabel","rowHint"]) el(id).hidden=view==="home";
+  if(!admin())el("export").hidden=true;
   if (view==="home") return;
   const title=view==="shelf" ? labelOf("shelves",shelfId) : {all:"全在庫",low:"不足在庫",search:"検索結果"}[view];
   el("count").textContent=title+" · "+rows.length+"件";
@@ -1228,47 +1340,75 @@ function render() {
   const sort=orders[el("sortRows").value];
   for (const row of [...rows].sort((a,b)=>sort(a,b)||compare(a.name,b.name)||shelfOrder(a,b))) {
     const item = node("article","",row.qty===0 ? "sold" : "");
-    const summary=node("div","","stock-summary");
-    const top=node("div","","stock-line");
-    const title=node("strong",row.name);
-    title.title=row.name;
-    top.append(title,node("b",row.qty+"個"));
-    const tags=node("div","","stock-line");
-    const access=accessOf(row);
+    // 点検・編集は商品名から開き、通常の作業ボタンは追加と出庫だけにします。
+    const summary=node("div","","product-link");
+    summary.tabIndex=0;summary.setAttribute("role","button");summary.title="商品詳細"+(admin()?"・編集":"");
+    const tags=node("div","","stock-line"),access=accessOf(row);
     tags.append(node("span",place(row)),node("small",{front:"手前",high:"高所",back:"奥"}[access],"access "+access));
-    if (low(row)) tags.append(node("small","要発注","badge"));
-    if (row.warning || row.guide) tags.append(withIcon(node("small",""),row.warning?"warning":"pin",""));
-    summary.append(top,tags);
-    item.append(summary);
+    if(low(row))tags.append(node("small","要発注","badge"));
+    if(row.warning||row.guide)tags.append(withIcon(node("small",""),row.warning?"warning":"pin",""));
+    summary.append(node("strong",row.name),tags);
+    summary.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();summary.click();}};
+    summary.onclick=()=>{
+      el("productHeading").textContent=row.name;
+      const box=el("productInfo");box.replaceChildren(node("p",place(row)+" ／ "+row.qty+"個"));
+      showHandling(box,row);
+      if(admin()){
+        for(const [label,mode] of [["保管情報を編集","info"],["数量指定して追加","add"],["数量を訂正","adjust"],["発注点を変更","minimum"],["完全削除","delete"]]){
+          const b=node("button",label,mode==="delete"?"minor":"edit");
+          b.onclick=()=>{el("productDialog").close();if(mode==="info")editHandling(row);else adjust(row,mode);};
+          box.append(b);
+        }
+      }
+      el("productDialog").showModal();
+    };
+    const qty=node("div",String(row.qty),"amount");qty.append(node("small","個"));
     const actions=node("div","","actions stock-buttons");
-    const primary=node("button",row.qty===0 ? "+1" : "−1","primary");
-    primary.title=row.qty===0?"1個再入庫":"1個取り出す";
-    primary.setAttribute("aria-label",primary.title);
-    primary.onclick=()=>adjust(row,row.qty===0?"restock":"one");
-    const edit=node("button","編集","edit");
-    const menu=node("div","","actions more");
-    menu.hidden=true;
-    const full=node("div",row.name+" ／ "+place(row),"full-location");
-    showHandling(full,row);
-    menu.append(full);
-    const infoButton=node("button","よみがな・保管情報を編集");
-    infoButton.onclick=()=>editHandling(row);
-    menu.append(infoButton);
-    edit.setAttribute("aria-expanded","false");
-    edit.onclick=() => { menu.hidden=!menu.hidden; edit.setAttribute("aria-expanded",String(!menu.hidden)); };
-    // 通常操作を1つに絞り、訂正や完全削除は明示的に編集を開いたときだけ表示します。
-    for (const [label,mode] of [["まとめて出庫","bulk"],["数量指定して追加","add"],["数量を訂正","adjust"],["発注点を変更（"+(row.minimum??1)+"）","minimum"],["完全削除","delete"]]) {
-      const button=node("button",label,mode==="delete"?"minor":"");
-      button.onclick=() => adjust(row,mode);
-      menu.append(button);
-    }
-    const pick=withIcon(node("button","","edit pick-add"),"cart","");
-    pick.title="ピッキングリストに追加";
-    pick.setAttribute("aria-label",pick.title);
-    pick.disabled=row.qty<1;
-    pick.onclick=()=>addPick(row);
-    actions.append(primary,pick,edit);
-    item.append(actions,menu);
+    const pick=withIcon(node("button","","edit pick-add"),"cart","リストへ追加"),ship=node("button","出庫","primary");
+    pick.disabled=ship.disabled=!row.qty;
+    pick.onclick=()=>addPick(row);ship.onclick=()=>adjust(row,"bulk");
+    actions.append(pick,ship);
+    item.append(summary,qty,actions);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     results.append(item);
   }
 }
@@ -1770,27 +1910,64 @@ for (const n of [2,4]) {
 el("area").onchange=render;
 
 // 名簿は1件ずつ更新し、同名登録や最後の1人の削除を防ぎます。過去の履歴には当時の名前が残ります。
-function drawTeam() {
-  el("members").replaceChildren();
-  for (const name of state.staff) {
-    const line=node("article",""), button=node("button","削除","minor");
-    button.disabled=state.staff.length===1;
-    button.onclick=()=>{
-      if (!requireOperator() || !confirm(name+"を名簿から削除しますか？")) return;
-      save({...state,staff:state.staff.filter(member=>member!==name)},"スタッフ削除："+name,()=>notice("スタッフを削除しました。"));
-    };
-    line.append(node("span",name),button);
-    el("members").append(line);
+// PIN空欄は現在の設定を維持します。解除する場合だけ明示して確認します。
+async function savePerson(old,name,role,pin,clear=false){
+  if(!admin()||saving)return;
+  if(!name || (!old && state.staff.some(m=>m.name===name)))return notice("重複しないスタッフ名を入力してください。");
+  if(pin && (!/^[0-9]{4}$/.test(pin)||clear))return notice("数字4桁の入力とPIN解除は同時に指定できません。");
+  const base=state,m={...old,name,role};
+  if(pin || clear){
+    delete m.initial;delete m.hash;delete m.salt;
+    if(pin){
+      try{m.salt=crypto.randomUUID();m.hash=await digestPin(pin,m.salt);}
+      catch{return notice("PINを保存できません。HTTPSで開いてください。");}
+    }
+  }
+  if(base!==state||!admin()||saving)return notice("名簿を確認し、もう一度保存してください。");
+  const staff=old?state.staff.map(p=>p===old?m:p):[...state.staff,m];
+  save({...state,staff,staffInitialized:true},(old?"スタッフ変更：":"スタッフ追加：")+name+" ／ "+roleNames[role],()=>{
+    el("addStaff").reset();notice("名簿を保存しました。");
+  });
+}
+function drawTeam(){
+  const list=el("members");list.replaceChildren();
+  for(const m of state.staff){
+    const card=node("details",""),form=node("form",""),role=el("newRole").cloneNode(true),pin=el("newPin").cloneNode();
+    role.removeAttribute("id");pin.removeAttribute("id");role.value=m.role;
+    const self=m.name===session?.name;
+    role.disabled=self;
+    const enabled=m.hash||m.initial;
+    card.append(node("summary",m.name+"　"+roleNames[m.role]+" ／ "+(m.initial?"初期PIN":enabled?"PIN設定済":"PINなし")));
+    const r=node("label","役割"),p=node("label","新しいPIN（空欄で維持）"),clear=node("input",""),c=node("label","","consent");
+    clear.type="checkbox";c.append(clear,"PINを解除");c.hidden=!enabled;r.append(role);p.append(pin);
+    const remove=node("button","削除","minor");remove.type="button";remove.disabled=self;
+    remove.onclick=()=>{if(!self&&admin()&&confirm(m.name+"を名簿から削除しますか？"))save({...state,staff:state.staff.filter(x=>x!==m)},"スタッフ削除："+m.name,()=>notice("削除しました。"));};
+    form.append(r,p,c,node("button","保存"),remove);
+    form.onsubmit=e=>{e.preventDefault();if(!clear.checked||confirm("PINを解除しますか？"))savePerson(m,m.name,self?m.role:role.value,pin.value,clear.checked);};
+    card.append(form);list.append(card);
   }
 }
-el("addStaff").onsubmit=event=>{
-  event.preventDefault();
-  const name=el("staffName").value.trim();
-  if (!name || state.staff.includes(name)) return notice("重複しないスタッフ名を入力してください。");
-  save({...state,staff:[...state.staff,name],staffInitialized:true},"スタッフ追加："+name,()=>{
-    el("staffName").value="";notice("スタッフを追加しました。");
-  },!state.staffInitialized && state.staff.every(n=>["管理者","スタッフA","スタッフB"].includes(n)));
-};
+el("addStaff").onsubmit=e=>{e.preventDefault();savePerson(null,el("staffName").value.trim(),el("newRole").value,el("newPin").value);};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // OCR本体は使うときだけCDNから読み込みます。読み込み失敗時は次回もう一度試せます。
 function loadOCR() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -1899,33 +2076,57 @@ function finishPicking(items) {
   next.pickingList=next.pickingList.filter(item=>!tickets.has(item.ticket));
   save(next,details.join("\n"),()=>notice(items.length+"件の出庫を完了しました。"));
 }
+// 完了チェックは検品の印です。数量変更時には以前の確認を無効にします。
+const checkedPicks=new Set();
+const pickKey=p=>JSON.stringify([p.ticket,p.count,p.name,p.shelf,p.level]);
+function checkProgress(){
+  const count=picks.filter(p=>checkedPicks.has(pickKey(p))).length;
+  el("finishAll").disabled=!count||count!==picks.length;
+  el("finishAll").textContent="一括出庫を完了（"+count+" / "+picks.length+"）";
+}
 function drawCart() {
   el("pickCount").textContent=picks.length;
   el("cart").hidden=false;
   el("finishAll").hidden=!picks.length;
   const total=picks.reduce((n,item)=>n+item.count,0);
-  el("cartBar").textContent=picks.length ? picks.length+"件 ／ 合計 "+total+"個" : "検索・出庫のカートボタンから商品を追加してください。";
+  el("cartBar").textContent=picks.length ? picks.length+"件 ／ 合計 "+total+"個" : "検索・出庫の「リストへ追加」で商品を選択してください。";
   const list=el("cartList");
   list.replaceChildren();
   const order=item=>stopNumbers.get(item.shelf) ?? Infinity;
+  for(const key of checkedPicks)if(!picks.some(p=>pickKey(p)===key))checkedPicks.delete(key);
+  el("sheetHead").hidden=!picks.length;
   for (const item of [...picks].sort((a,b)=>order(a)-order(b))) {
     const row=state.rows.find(r=>same(item,r)),line=node("article","");
-    const done=node("button","完了（出庫）"),remove=node("button","リストから外す","minor");
-    done.disabled=!row || row.qty<item.count;
-    done.onclick=()=>finishPicking([item]);
-    remove.onclick=()=>{
-      const pickingList=picks.filter(entry=>entry.ticket!==item.ticket);
-      save({...state,pickingList},"ピッキング解除："+item.name,()=>notice("リストから外しました。"));
-    };
-    const actions=node("div","","actions");
-    actions.append(done,remove);
-    const sequence=stopNumbers.has(item.shelf) ? stopNumbers.get(item.shelf)+". " : "位置未設定 ／ ";
-    line.append(node("strong",sequence+item.name+" × "+item.count),node("span",row?place(row):"保管位置の在庫が削除されました"));
-    if (row) showHandling(line,row);
-    if (done.disabled) line.append(node("small","数量不足（現在 "+(row?.qty||0)+"個）"));
-    line.append(actions);
+    const key=pickKey(item),check=node("input",""),details=node("details",""),title=node("summary",row?place(row):"位置不明");
+    title.append(node("strong",item.name));details.append(title);
+    if(row)showHandling(details,row);
+    check.type="checkbox";check.setAttribute("aria-label",item.name+"を検品済みにする");
+    check.disabled=!row||row.qty<item.count;
+    if(check.disabled){checkedPicks.delete(key);title.append(node("small","数量不足"));}
+    check.checked=checkedPicks.has(key);line.classList.toggle("checked",check.checked);
+    check.onchange=()=>{if(check.checked)checkedPicks.add(key);else checkedPicks.delete(key);line.classList.toggle("checked",check.checked);checkProgress();};
+    const done=node("button","この行を出庫","edit"),remove=node("button","リストから外す","minor");
+    done.disabled=check.disabled;
+    done.onclick=()=>{if(confirm(item.name+"を"+item.count+"個出庫しますか？"))finishPicking([item]);};
+    remove.onclick=()=>{if(confirm(item.name+"を共有リストから外しますか？"))save({...state,pickingList:picks.filter(p=>p.ticket!==item.ticket)},"ピッキング解除："+item.name,()=>notice("リストから外しました。"));};
+    details.append(done,remove);
+    line.append(node("b",String(stopNumbers.get(item.shelf)??"—")),details,node("b",item.count+"個"),check);
+
+
+
+
+
+
+
+
+
+
+
+
+
     list.append(line);
   }
+  checkProgress();
 }
 el("finishAll").onclick=()=>{
   if (confirm("共有リスト全"+picks.length+"件を一括出庫しますか？")) finishPicking(picks);
@@ -1973,7 +2174,7 @@ function warehouseReport(rows,history,staff,now=Date.now()) {
     staff:[...people.values()].sort((a,b)=>b.total-a.total||byName(a.name,b.name))};
 }
 function renderAnalytics() {
-  const report=warehouseReport(state.rows,events,state.staff);
+  const report=warehouseReport(state.rows,events,state.staff.map(m=>m.name));
   el("itemTotal").textContent=state.rows.reduce((sum,row)=>sum+row.qty,0).toLocaleString("ja-JP")+"個";
   el("itemKinds").textContent="登録商品 "+report.total+"種類";
   const stocked=state.rows.filter(row=>row.qty>0);
@@ -2046,13 +2247,16 @@ function cashMessage() {
   return {subject,body,full:"件名："+subject+"\n\n"+body};
 }
 function updateCashPreview() {
+  el("companyHint").hidden=el("cashCompany").value.trim()!==secret;
   el("planSummary").textContent=el("cashPlan").value;
   el("mailDraft").value=cashMessage().full;
   el("copyResult").textContent="";
 }
 function openCash(products) {
+  if(!admin())return;
   cashProducts=products;
   el("cashRequest").reset();
+  el("cashCompany").value=roomLabel;
   el("cashTo").value=BUSINESS_EMAIL;
   el("recipientLabel").hidden=false;
   for (const id of ["cashCompany","cashPerson","cashContact","cashTo"]) el(id).setCustomValidity("");
@@ -2083,7 +2287,7 @@ function validSender() {
 }
 el("cashRequest").onsubmit=event=>{
   event.preventDefault();
-  if (!validSender()) return;
+  if (!admin() || !validSender()) return;
   const to=BUSINESS_EMAIL;
   if (!to) {el("cashTo").setCustomValidity("依頼先のメールアドレスを入力してください。");el("cashTo").reportValidity();return;}
   const {subject,body}=cashMessage();
@@ -2224,6 +2428,7 @@ new ResizeObserver(drawRoute).observe(el("map"));
 
 // 新規項目も通常のsaveを通すので、更新番号の照合・操作履歴・Undoが同じ仕組みで使えます。
 function resetKnowledge() {
+  checkedPicks.clear();editingManual=null;el("addStaff").reset();
   manualFilter="";
   el("pathPanel").hidden=true;
   rackDraft=null;
@@ -2271,6 +2476,18 @@ function drawManuals() {
       if (text) steps.append(node("li",text));
     }
     entry.append(heading,node("small",manual.category+" ／ "+manual.actor+" ／ "+new Date(manual.at).toLocaleDateString("ja-JP")),steps);
+    if(writer()){
+      const edit=node("button","編集","edit");
+      edit.onclick=()=>{
+        editingManual=manual;
+        el("manualTitle").value=manual.title;el("manualCategory").value=manual.category;
+        el("manualBody").value=manual.body;el("important").checked=!!manual.pinned;
+        el("manualEditor").open=true;el("manualTitle").focus();
+        el("manualEditor").scrollIntoView({block:"center"});
+        el("manualEditor").querySelector("summary").textContent="マニュアルを編集";
+      };
+      entry.append(edit);
+    }
     list.append(entry);
   }
   el("manualCategories").replaceChildren(...[...categories].map(name=>new Option(name,name)));
@@ -2279,11 +2496,15 @@ function drawManuals() {
 el("manualSearch").oninput=drawManuals;
 el("manualForm").onsubmit=event=>{
   event.preventDefault();
+  if(!writer())return;
   if (!requireOperator()) return;
   const title=el("manualTitle").value.trim(),category=el("manualCategory").value.trim(),body=el("manualBody").value.trim();
   if (!title || !category || !body) return notice("タイトル・カテゴリ・本文を入力してください。");
   const entry={id:crypto.randomUUID(),title,category,body,pinned:el("important").checked,actor:el("operator").value,at:new Date().toISOString()};
-  save({...state,manuals:[entry,...state.manuals]},"マニュアル登録："+title,()=>{
+  if(editingManual && !state.manuals.includes(editingManual))return notice("共有内容が更新されました。編集を開き直してください。");
+  if(editingManual)entry.id=editingManual.id;
+  const manuals=editingManual?state.manuals.map(m=>m===editingManual?entry:m):[entry,...state.manuals];
+  save({...state,manuals},(editingManual?"マニュアル編集：":"マニュアル登録：")+title,()=>{
     el("manualForm").reset();
     el("manualEditor").open=false;
     manualFilter="";
@@ -2292,6 +2513,7 @@ el("manualForm").onsubmit=event=>{
     notice("マニュアルを共有しました。");
   });
 };
+el("manualForm").onreset=()=>{editingManual=null;el("manualEditor").querySelector("summary").textContent="マニュアルを登録";};
 
 // 同じ倉庫の連絡ノートには、従来の現場メモも新しい順に表示します。
 // 過去に共有済みの運営向け投稿は、問い合わせ画面の折りたたみ欄に分けます。
@@ -2301,7 +2523,7 @@ function drawIdeas() {
   archive.replaceChildren();
   for (const idea of state.feedbacks) {
     const entry=node("article","");
-    entry.append(node("strong",idea.actor+" ／ "+idea.kind),node("small","　"+new Date(idea.at).toLocaleString("ja-JP")),node("p",idea.body));
+    entry.append(node("strong",idea.actor),node("small","　"+new Date(idea.at).toLocaleString("ja-JP")),node("p",idea.body));
     const report=["システムの不具合","運営への要望"].includes(idea.kind);
     (report?archive:list).append(entry);
   }
@@ -2313,8 +2535,8 @@ el("noteForm").onsubmit=event=>{
   if (!requireOperator()) return;
   const body=el("noteBody").value.trim();
   if (!body) return notice("共有する内容を入力してください。");
-  const entry={id:crypto.randomUUID(),kind:el("noteKind").value,body,actor:el("operator").value,at:new Date().toISOString()};
-  save({...state,feedbacks:[entry,...state.feedbacks]},"連絡ノートに投稿："+entry.kind,()=>{
+  const entry={id:crypto.randomUUID(),body,actor:el("operator").value,at:new Date().toISOString()};
+  save({...state,feedbacks:[entry,...state.feedbacks]},"連絡ノートに投稿",()=>{
     el("noteForm").reset();
     notice("連絡ノートに投稿しました。");
   });
