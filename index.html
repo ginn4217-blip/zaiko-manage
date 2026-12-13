@@ -804,10 +804,14 @@ async function digestPin(pin,salt){
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:bytes(salt),iterations:600000,hash:"SHA-256"},key,256);
   return btoa(String.fromCharCode(...new Uint8Array(bits)));
 }
+// 手入力SQLの旧形式にも対応。保存済みのハッシュを優先し、壊れた設定はPINなしとして通さない。
+function needsPin(m){
+  return !!m && !!(m.initial || m.hash || m.salt || (m.pin!=null && m.pin!==""));
+}
 function resetPin(){
   el("loginPin").value="";
   el("pinError").textContent="";
-  el("pinField").hidden=!(member()?.initial || member()?.hash);
+  el("pinField").hidden=!needsPin(member());
 }
 el("loginPin").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el("startWork").click();}};
 el("help").onclick=()=>el("guideDialog").showModal();
@@ -823,7 +827,12 @@ async function enterWorkspace() {
     const m=member(),pin=el("loginPin").value;
     if(!m || main.inert || session || accessMode!=="warehouse")return;
     try{
-      const ok=m.initial?pin==="0000":!m.hash || (/^[0-9]{4}$/.test(pin) && await digestPin(pin,m.salt)===m.hash);
+      let ok=!needsPin(m);
+      if(!ok && /^[0-9]{4}$/.test(pin)){
+        if(m.hash || m.salt)ok=!!m.hash && !!m.salt && await digestPin(pin,m.salt)===m.hash;
+        else if(m.initial===true)ok=pin==="0000";
+        else ok=typeof m.pin==="string" && pin===m.pin;
+      }
       if(m!==member() || main.inert || session)return;
       if(!ok){el("pinError").textContent="個人PINコードが違います。";el("loginPin").select();return;}
     }catch{el("pinError").textContent="PINを確認できません。HTTPSで開いてください。";return;}
@@ -947,10 +956,16 @@ function accept(data,ownWrite=false) {
     const oldAdmin=state.staff.includes("管理者")?"管理者":state.staff[0];
     state.staff=state.staff.map(person=>typeof person==="string"?
       {name:person,role:person===oldAdmin?"admin":"staff",initial:person===oldAdmin}:person);
+    // デモの手入力名簿を初期PIN用の形式に直します。ほかのスタッフや在庫には触れません。
+    if(secret==="demo-warehouse")for(const m of state.staff){
+      if(m.role==="admin" && m.name==="管理者" && m.pin==="0000" && !m.hash && !m.salt){
+        delete m.pin;m.initial=true;
+      }
+    }
     // 他端末で本人の役割やPINが変わった場合は、開いている画面を閉じ、再認証を求めます。
     if(session){
       const current=state.staff.find(m=>m.name===session.name);
-      if(!current || ["role","hash","initial","salt"].some(k=>current[k]!==session[k])){
+      if(!current || ["role","hash","initial","salt","pin"].some(k=>current[k]!==session[k])){
         if(ownWrite && current?.role===session.role)session={...current};
         else {location.reload();return;}
       }
@@ -968,7 +983,7 @@ function accept(data,ownWrite=false) {
     el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(m=>new Option(m.name,m.name)));
     el("operator").value=session?.name||preferredActor;
     if(!session && !previous)resetPin();
-    el("pinField").hidden=!(member()?.initial || member()?.hash);
+    el("pinField").hidden=!needsPin(member());
 
     // サーバーが日時の新しい順に返す履歴を、安全なテキストとして表示します。
     el("history").replaceChildren();
@@ -1977,7 +1992,7 @@ async function savePerson(old,name,role,pin,clear=false){
   if(pin && (!/^[0-9]{4}$/.test(pin)||clear))return notice("数字4桁の入力とPIN解除は同時に指定できません。");
   const base=state,m={...old,name,role};
   if(pin || clear){
-    delete m.initial;delete m.hash;delete m.salt;
+    delete m.initial;delete m.hash;delete m.salt;delete m.pin;
     if(pin){
       try{m.salt=crypto.randomUUID();m.hash=await digestPin(pin,m.salt);}
       catch{return notice("PINを保存できません。HTTPSで開いてください。");}
@@ -1996,7 +2011,7 @@ function drawTeam(){
     role.removeAttribute("id");pin.removeAttribute("id");role.value=m.role;
     const self=m.name===session?.name;
     role.disabled=self;
-    const enabled=m.hash||m.initial;
+    const enabled=needsPin(m);
     card.append(node("summary",m.name+"　"+roleNames[m.role]+" ／ "+(m.initial?"初期PIN":enabled?"PIN設定済":"PINなし")));
     const r=node("label","役割"),p=node("label","新しいPIN（空欄で維持）"),clear=node("input",""),c=node("label","","consent");
     clear.type="checkbox";c.append(clear,"PINを解除");c.hidden=!enabled;r.append(role);p.append(pin);
