@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- 端末の幅に合わせ、文字を拡大しても操作できるようにします。 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>倉庫在庫ロケーション検索</title>
+<title>VER-NARD | 倉庫在庫ロケーション検索</title>
 <style>
 /* 余白を含めて幅を計算し、広い画面でも片手で読める幅に収めます。 */
 * { box-sizing:border-box }
@@ -165,12 +165,21 @@ nav {grid-template-columns:repeat(6,minmax(0,1fr))}
 body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 .consent {display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg);border-radius:8px}
 .consent input {width:20px;min-height:20px;flex:none;margin:0;accent-color:var(--blue)}
+#notesDialog {width:min(94vw,520px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;color:var(--ink)}
+#notesDialog::backdrop {background:#0f172a88}
+#notesItem,.guide,.caution {overflow-wrap:anywhere;white-space:pre-wrap}
+.guide,.caution,.access {padding:7px 10px;border-radius:8px;font-size:14px}
+.guide {color:#1e40af;background:#eff6ff}.caution,.access.back {background:#fff1f2;color:#9f1239}
+.access {font-weight:650;justify-self:start;background:#ecfdf5;color:#166534}
+.access.high {background:#fef3c7;color:#92400e}
+#cashTo {background:var(--bg)} #cashPlan {width:100%;min-width:0}
+#planSummary {font-size:13px;color:#475569;margin-top:4px}
 </style>
 </head>
 <body>
 <header>
 <div class="mast"><div class="mast-inner">
-<div class="brand-row"><h1><span class="brand-symbol" aria-hidden="true">▦</span>倉庫在庫ロケーション検索</h1>
+<div class="brand-row"><h1><span class="brand-symbol" aria-hidden="true">▦</span>VER-NARD | 倉庫在庫ロケーション検索</h1>
 <!-- detailsは標準の開閉部品です。キーボードでも使え、接続処理には変更を加えません。 -->
 <details class="switcher"><summary>🔑 倉庫切替</summary><div class="switch-panel"><form id="join"><label>倉庫ID（合言葉）<input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" id="secret" maxlength="160" placeholder="未入力は demo-warehouse"></label><button>倉庫に接続</button></form></div></details></div>
 <div class="status-row"><label class="operator">担当者名<select id="operator"><option value="">担当者を選択</option></select></label><p role="status" id="sync">同期中...</p></div>
@@ -197,7 +206,9 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 <div class="pair"><label>棚番号<select id="location"></select></label>
 <label>段数<select id="level" required><option value="">選択</option></select></label></div>
 <label>数量<input id="quantity" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
-<label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><button>在庫を保存</button></form></section>
+<label>最低在庫数（発注点）<input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="新規は1、追加時は現在値"></label><label>📍 場所の目印・見た目メモ（任意）<textarea id="newGuide" rows="2" maxlength="500" placeholder="入口から左奥の青い棚、白い箱入り"></textarea></label>
+<label>保管状態<select id="newAccess"></select></label>
+<label>⚠️ 取り違え注意メモ（任意）<textarea id="newWarning" rows="2" maxlength="500" placeholder="隣に似たサイズのM5あり、色違い注意"></textarea></label><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true">⚙️</span>倉庫の設定</h2><form id="settings"><label class="consent"><input id="allowAppraisal" type="checkbox">運営による余剰在庫の事前査定・現金化提案を許可する</label>
 <h3>見取り図画像</h3><label>画像を選択<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
 <div id="placement" hidden><div id="preview"></div><button type="button" id="removeImage">画像を削除してマス目に戻す</button></div>
@@ -219,12 +230,16 @@ body.master-view :is(.nav-shell,.toolbar,.operator,main) {display:none}
 <div class="report-head"><h3>💰 滞留在庫の現金化・処分</h3><button id="cashAll">💰 現金化データ作成（一括）</button></div>
 <p class="scope">最後の出庫から30日以上経過した商品と、取得履歴に出庫記録がない商品を表示します。</p><div id="idleList"></div>
 <h3>👥 スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
-<p id="notice" role="status"></p></main><dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の引き取り・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
+<p id="notice" role="status"></p></main><dialog id="notesDialog" aria-labelledby="notesTitle"><h2 id="notesTitle">保管情報の編集</h2><p id="notesItem"></p>
+<form id="notesForm"><label>📍 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500" placeholder="入口から左奥の青い棚、白い箱入り"></textarea></label>
+<label>保管状態<select id="editAccess"></select></label>
+<label>⚠️ 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500" placeholder="隣に似たサイズのM5あり、色違い注意"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
+<dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の引き取り・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
 <form id="cashRequest">
-<label>希望プラン<select id="cashPlan"><option>①処分費0円・無料引き取り</option><option>②販売代行（売上50%還元）</option><option>③買取業者へ一括査定</option></select></label>
-<div class="request-fields"><label>会社名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
+<label>希望プラン<select id="cashPlan"><option selected>① 販売代行・現金化（売上50%還元・初期費用0円）</option><option>② 法人買取・一括査定（スピード現金化）</option><option>③ 無料引き取り相談（※未開封・再販可能な規格品のみ対象／事前審査あり）</option></select></label>
+<p id="planSummary"></p><div class="request-fields"><label>会社名<input id="cashCompany" autocomplete="organization" required maxlength="120"></label><label>担当者名<input id="cashPerson" autocomplete="name" required maxlength="80"></label></div>
 <label>折り返し先（メールアドレスまたは電話番号）<input id="cashContact" required maxlength="160" placeholder="例：03-1234-5678"></label>
-<label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" placeholder="受付窓口の業務用メールアドレス"></label>
+<label id="recipientLabel">依頼先メールアドレス<input id="cashTo" type="email" readonly value="vernard.office@gmail.com"></label>
 <label>依頼内容<textarea rows="8" id="mailDraft" readonly></textarea></label>
 <div class="request-actions"><button type="submit">✉️ メールソフトを開いて依頼を送信</button><button type="button" class="edit" id="copyMail">📋 依頼文をすべてコピー</button></div>
 </form><p role="status" id="copyResult"></p>
@@ -765,9 +780,12 @@ function render() {
   const title=view==="shelf" ? labelOf("shelves",shelfId) : {all:"全在庫",low:"不足在庫",search:"検索結果"}[view];
   el("count").textContent=title+" · "+rows.length+"件";
   if (!rows.length) results.textContent="該当する在庫はありません。";
-  for (const row of rows) {
+  // 表示専用のコピーで並べ替え、在庫データ本体の並びは維持します。欠品は末尾です。
+  const priority=row=>row.qty===0 ? 2 : accessOf(row)==="front" ? 0 : 1;
+  for (const row of [...rows].sort((a,b)=>priority(a)-priority(b))) {
     const item = node("article","",row.qty===0 ? "sold" : "");
     item.append(node("strong",row.name),node("span",place(row)+" ／ 残り "+row.qty+"個"+(row.qty===0?"（在庫切れ）":"")));
+    showHandling(item,row);
     if (low(row)) item.append(node("strong","要発注（不足）","badge"));
     const actions = node("div","","actions");
     const primary=node("button",row.qty===0 ? "+1 再入庫" : "1個取り出す（-1）","primary");
@@ -775,6 +793,9 @@ function render() {
     const edit=node("button","編集","edit");
     const menu=node("div","","actions more");
     menu.hidden=true;
+    const infoButton=node("button","目印・保管状態・注意メモを編集");
+    infoButton.onclick=()=>editHandling(row);
+    menu.append(infoButton);
     edit.setAttribute("aria-expanded","false");
     edit.onclick=() => { menu.hidden=!menu.hidden; edit.setAttribute("aria-expanded",String(!menu.hidden)); };
     // 通常操作を1つに絞り、訂正や完全削除は明示的に編集を開いたときだけ表示します。
@@ -809,6 +830,52 @@ el("query").oninput=() => {
 };
 // 増減は複製上で計算し、その計算に使った更新番号と一緒に送信します。
 const same = (a,b) => a.name===b.name && a.shelf===b.shelf && a.level===b.level;
+// 保管情報は商品名・棚・段の組み合わせごとに保持します。旧データは表示時だけ既定値で補います。
+const accessLabels={front:"🟢 手前・即出庫OK",high:"🟡 高所・脚立必要",back:"🔴 奥に格納・手前移動必要"};
+function accessOf(row) {
+  return Object.hasOwn(accessLabels,row.access) ? row.access : "front";
+}
+for (const prefix of ["new","edit"]) {
+  for (const [value,label] of Object.entries(accessLabels)) el(prefix+"Access").add(new Option(label,value));
+}
+// 追加入庫では未入力のメモと未操作の保管状態を維持します。明示的に消す場合は編集画面を使います。
+let accessTouched=false;
+el("newAccess").onchange=()=>{accessTouched=true;};
+el("entry").onreset=()=>{accessTouched=false;};
+function showHandling(parent,row) {
+  const access=accessOf(row);
+  parent.append(node("span",accessLabels[access],"access "+access));
+  if (row.guide) parent.append(node("div","📍 "+row.guide,"guide"));
+  if (row.warning) parent.append(node("div","⚠️ "+row.warning,"caution"));
+}
+function confirmShipment(row) {
+  return !row.warning?.trim() || confirm("⚠️ 取り違え注意：【"+row.warning+"】を確認しましたか？\n"+place(row)+" ／ "+row.name);
+}
+// モーダルを開いた後に共有在庫の版が変わった場合は、古い情報で上書きしません。
+function editHandling(row) {
+  if (!requireOperator()) return;
+  const originalRevision=revision, originalWarehouse=generation;
+  el("notesItem").textContent=place(row)+" ／ "+row.name;
+  el("editGuide").value=row.guide || "";
+  el("editAccess").value=accessOf(row);
+  el("editWarning").value=row.warning || "";
+  el("notesForm").onsubmit=async event=>{
+    event.preventDefault();
+    if (originalRevision!==revision || originalWarehouse!==generation || main.inert) {
+      el("notesDialog").close();
+      return notice("在庫を再確認してから編集を開き直してください。");
+    }
+    const next=structuredClone(state);
+    const target=next.rows.find(item=>same(item,row));
+    target.guide=el("editGuide").value.trim();
+    target.access=el("editAccess").value;
+    target.warning=el("editWarning").value.trim();
+    el("notesDialog").close();
+    await save(next,place(row)+"の"+row.name+"の保管情報を変更（"+accessLabels[target.access]+"）",()=>notice("保管情報を保存しました。"));
+  };
+  el("notesDialog").showModal();
+}
+el("notesCancel").onclick=()=>el("notesDialog").close();
 el("entry").onsubmit = event => {
   event.preventDefault();
   const row = {name:el("product").value.trim(), shelf:el("location").value, level:el("level").value, qty:Number(el("quantity").value)};
@@ -819,6 +886,9 @@ el("entry").onsubmit = event => {
   else next.rows.push(row);
   const target = existing || row;
   const before = existing ? target.qty-row.qty : 0;
+  target.guide=el("newGuide").value.trim() || target.guide || "";
+  target.warning=el("newWarning").value.trim() || target.warning || "";
+  target.access=existing && !accessTouched ? accessOf(existing) : el("newAccess").value;
   const oldMinimum = target.minimum ?? 1;
   target.minimum = el("minimum").value === "" ? oldMinimum : Number(el("minimum").value);
   let detail = place(row)+"の"+row.name+"を"+row.qty+"個入庫（"+before+" → "+target.qty+"個）";
@@ -827,7 +897,7 @@ el("entry").onsubmit = event => {
 };
 function adjust(row,mode) {
   if (!requireOperator()) return;
-  // 削除だけは確認を挟みます。数量0は商品・保管位置を維持した有効な在庫行です。
+  // 完全削除は別途確認します。数量0は商品・保管位置を維持した有効な在庫行です。
   const next = structuredClone(state);
   const index = next.rows.findIndex(item => same(item,row));
   const title = place(row)+"の"+row.name;
@@ -860,6 +930,7 @@ function adjust(row,mode) {
   }
   if (!Number.isSafeInteger(qty) || qty<0 || qty>999999999) return notice("在庫数と入力数量を確認してください。");
   if (qty===row.qty) return;
+  if (qty<row.qty && !confirmShipment(row)) return;
   next.rows[index].qty = qty;
   const difference = qty-row.qty;
   const action = difference>0 ? "入庫" : "出庫";
@@ -1017,10 +1088,10 @@ function csvCell(value) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
-const stockColumns=["商品名","棚番号","段数","数量","発注点"];
+const stockColumns=["商品名","棚番号","段数","数量","発注点","場所の目印・見た目メモ","保管状態","取り違え注意メモ"];
 function exportStock() {
   const lines=[stockColumns];
-  for (const row of state.rows) lines.push([row.name,labelOf("shelves",row.shelf),labelOf("levels",row.level),row.qty,row.minimum??1]);
+  for (const row of state.rows) lines.push([row.name,labelOf("shelves",row.shelf),labelOf("levels",row.level),row.qty,row.minimum??1,row.guide||"",accessLabels[accessOf(row)],row.warning||""]);
   downloadCsv("倉庫在庫",lines);
 }
 // 在庫・履歴・サンプルは同じ書式で作ります。CSVの引用符・BOM・改行をここで統一します。
@@ -1045,7 +1116,7 @@ el("historyCsv").onclick=()=>{
   for (const event of events) lines.push([new Date(event.moment).toLocaleString("ja-JP",{hour12:false}),event.actor,event.detail]);
   downloadCsv("操作履歴",lines);
 };
-el("sampleCsv").onclick=()=>downloadCsv("在庫取込サンプル",[stockColumns,["サンプル商品",state.shelves[0].name,state.levels[0].name,5,1]]);
+el("sampleCsv").onclick=()=>downloadCsv("在庫取込サンプル",[stockColumns,["サンプル商品",state.shelves[0].name,state.levels[0].name,5,1,"青い棚",accessLabels.front,"色違い注意"]]);
 
 // Excelで使う引用符、引用符内の改行、二重引用符、先頭のBOMを扱う小さなCSV読取器です。
 // 閉じ忘れなどを黙って取り込まないよう、引用符の中・直後・通常の3状態を区別します。
@@ -1100,8 +1171,18 @@ function importPlan(text) {
     seen.add(id);
     const old=existing.get(id);
     const qty=Number(quantity), threshold=minimum==="" ? old?.minimum??1 : Number(minimum);
-    if (!old) {next.rows.push({...position,qty,minimum:threshold});added++;}
-    else if (old.qty!==qty || (old.minimum??1)!==threshold) {old.qty=qty;old.minimum=threshold;updated++;}
+    // 旧CSVの追加列がないときや空欄のときは、登録済みの注意事項を消さずに引き継ぎます。
+    const guide=get(stockColumns[5]) || old?.guide || "";
+    const warning=get(stockColumns[7]) || old?.warning || "";
+    const statusLabel=get(stockColumns[6]);
+    const access=statusLabel ? Object.keys(accessLabels).find(key=>accessLabels[key]===statusLabel) : accessOf(old||{});
+    if (!access || guide.length>500 || warning.length>500) invalid("保管状態またはメモの長さを確認してください。");
+    const changes={qty,minimum:threshold,guide,warning,access};
+    if (!old) {next.rows.push({...position,...changes});added++;}
+    else if (old.qty!==qty || (old.minimum??1)!==threshold || (old.guide||"")!==guide || (old.warning||"")!==warning || accessOf(old)!==access) {
+      Object.assign(old,changes);
+      updated++;
+    }
   });
   return {next,added,updated};
 }
@@ -1282,6 +1363,7 @@ function drawCart() {
       const next=structuredClone(state);
       const current=next.rows.find(r=>same(item,r));
       if (!current || current.qty<item.count) return notice("在庫が不足しています。リストを確認してください。");
+      if (!confirmShipment(current)) return;
       const before=current.qty;
       current.qty-=item.count;
       save(next,place(current)+"の"+item.name+"を"+item.count+"個ピッキング出庫（"+before+" → "+current.qty+"個）［"+item.ticket+"］",()=>{
@@ -1293,6 +1375,7 @@ function drawCart() {
     const actions=node("div","","actions");
     actions.append(done,remove);
     line.append(node("strong",item.name+" × "+item.count),node("span",row?place(row):"保管位置の在庫が削除されました"));
+    if (row) showHandling(line,row);
     if (done.disabled) line.append(node("small","数量不足（現在 "+available+"個）"));
     line.append(actions);
     list.append(line);
@@ -1368,18 +1451,17 @@ function renderAnalytics() {
   }
 }
 // 品名と数量だけを在庫から転記。状態・価格など、記録されていない事実は記入欄として残します。
-// 導入先の受付窓口を固定する場合は、ここに実際の業務用アドレスを設定します。
-// 空欄なら利用者が依頼先を指定します。連絡先・文面はSupabaseに保存しません。
-const BUSINESS_EMAIL="";
+// 依頼の受付窓口は固定し、フォームでは確認だけできるようにします。
+const BUSINESS_EMAIL="vernard.office@gmail.com";
 let cashProducts=[];
 function cashMessage() {
   const plan=el("cashPlan").value, company=el("cashCompany").value.trim(), person=el("cashPerson").value.trim();
   const contact=el("cashContact").value.trim();
   const subject="滞留在庫のご依頼："+plan+"（"+cashProducts.length+"品目）";
   const items=cashProducts.map(p=>"・"+p.name+"　"+p.qty+"個").join("\n");
-  const questions=["引き取りの可否と対象条件、集荷の日程をご案内ください。",
-    "販売代行の対象条件、精算方法と売上還元の時期をご案内ください。",
-    "品目別の査定額、引取費用とお支払い条件をご案内ください。"];
+  const questions=["販売代行の対象条件、精算方法と売上還元の時期をご案内ください。",
+    "品目別の査定額、引取費用とお支払い条件をご案内ください。",
+    "無料引き取りの事前審査に必要な資料と、引き取りまでの流れをご案内ください。"];
   const body=["ご担当者様","",plan+"を希望します。下記の在庫についてご相談いたします。","",
     "【対象在庫】",items,"",questions[el("cashPlan").selectedIndex],"",
     "会社名："+(company||"［会社名］"),"担当者名："+(person||"［担当者名］"),
@@ -1388,6 +1470,7 @@ function cashMessage() {
   return {subject,body,full:"件名："+subject+"\n\n"+body};
 }
 function updateCashPreview() {
+  el("planSummary").textContent=el("cashPlan").value;
   el("mailDraft").value=cashMessage().full;
   el("copyResult").textContent="";
 }
@@ -1395,7 +1478,7 @@ function openCash(products) {
   cashProducts=products;
   el("cashRequest").reset();
   el("cashTo").value=BUSINESS_EMAIL;
-  el("recipientLabel").hidden=Boolean(BUSINESS_EMAIL);
+  el("recipientLabel").hidden=false;
   for (const id of ["cashCompany","cashPerson","cashContact","cashTo"]) el(id).setCustomValidity("");
   updateCashPreview();
   el("listingDraft").value=products.map(p=>"商品名："+p.name+"\n販売可能数："+p.qty+"個\n出品単位：［単品／セット・個数］\n商品の説明：［用途・仕様・型番］\n状態：［未使用／中古・傷・付属品］\n販売価格：［金額］\n配送：［方法・送料負担・発送までの日数］").join("\n\n────────\n\n");
@@ -1425,7 +1508,7 @@ function validSender() {
 el("cashRequest").onsubmit=event=>{
   event.preventDefault();
   if (!validSender()) return;
-  const to=el("cashTo").value.trim();
+  const to=BUSINESS_EMAIL;
   if (!to) {el("cashTo").setCustomValidity("依頼先のメールアドレスを入力してください。");el("cashTo").reportValidity();return;}
   const {subject,body}=cashMessage();
   // 特殊文字や改行をURLエンコードし、メールアプリの宛先・件名・本文を別々に設定します。
