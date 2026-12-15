@@ -603,6 +603,23 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
 #idleList details{border-top:1px solid var(--line);padding:13px 0}#idleList summary{font-weight:700}#idleList small{display:block}
 #entry details:not([open]){color:var(--muted)}#entry #rackHint:empty{display:none}
 #entry #extras label[hidden]{display:none!important}
+ 
+/* 金額は桁を揃え、狭い画面では自動で折り返します。 */
+.vnBox{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.vnBox summary{font-weight:650;cursor:pointer}
+.vnGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin:10px 0}
+.vnGrid strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.vnGrid label,.vnBox label{min-width:0;display:block;font-size:13px}
+.vnGrid button,.vnBox button{margin:0;min-width:0}
+#todayBox{order:0;margin:0 0 10px}
+#todayBox button{font-size:13px;padding:8px}
+#todayBox .vnGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#todayBox summary{font-size:14px}
+#consultOpen{margin-top:12px;width:100%;border:1px solid var(--line);background:transparent;color:inherit}
+#consultBox,#dealBox{width:min(540px,94vw);max-height:90dvh;overflow:auto}
+.vnBox small{display:block;line-height:1.65;margin:6px 0}
+.vnRow{border-top:1px solid var(--line);padding:12px 0}
+.vnRow strong{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="gated">
@@ -647,7 +664,7 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
       <div id="gateOperator"><label class="operator" for="operator"><span>担当者名</span><select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
 <label id="pinField" hidden>個人PINコード<input type="password" id="loginPin" autocomplete="off" inputmode="numeric" maxlength="4"><small id="pinError" role="alert"></small></label>
       <button id="startWork" disabled>作業を開始する <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg></button>
-      <button id="trial" type="button" class="edit">登録不要の体験版を開く</button><small class="scope">架空の在庫で操作できます。変更はこの画面だけに残ります。</small><button type="button" id="demoLogin">共有デモ倉庫に接続</button>
+      <button id="trial" type="button" class="edit">登録不要の体験版を開く</button><small class="scope">架空の在庫で操作できます。変更はこの画面だけに残ります。</small><button type="button" id="demoLogin">共有デモ倉庫に接続</button><button id="consultOpen" type="button">余剰在庫の販売相談（登録不要）</button>
     </section>
   </div>
   <footer class="gate-footer">
@@ -683,13 +700,13 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
 <div class="nav-shell"><nav aria-label="画面切り替え"><button id="searchTab" aria-pressed="true"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-search"/></svg></span>検索・出庫</button><button id="pickingTab" aria-label="ピッキングリスト"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> <b id="pickCount">0</b></span>ピッキングリスト</button><button id="notebookTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg>連絡ノート</button><button id="addTab" aria-pressed="false"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</button><button id="rackTab"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg>棚・段管理</button><button id="teamTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg></span>スタッフ</button><button id="historyTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-clock"/></svg></span>履歴</button><button id="manualTab"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><use href="#i-book"/></svg></span>マニュアル</button><button id="analyticsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg></span>管理分析</button><button id="settingsTab"><span aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>設定</button></nav></div></header>
 <div class="toolbar"><div class="actions"><button id="undo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-undo"/></svg> 元に戻す</button><button id="redo" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-redo"/></svg> やり直す</button></div></div>
 <div class="radar-wrap" id="radar" hidden><section><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg> 運営マスター管理モード</h2><h3 id="contractsHeading">契約倉庫一覧</h3><p role="status" id="contractsMsg" class="scope"></p><div id="contracts"></div>
-<div class="report-head"><h3 id="inboxHeading">受信した販売代行・査定依頼一覧</h3><button class="edit" id="reloadInbox">再読込</button></div>
+<section class="vnBox"><h3>販売案件・収支</h3><p class="scope">運営用の端末内台帳です。受信トレイの対応状況とは別に管理します。共用端末では使用せず、定期的に書き出してください。</p><div class="actions"><input id="dealMonth" aria-label="集計月" type="month"><button id="newDeal">案件を記録</button><button class="edit" id="dealCsv">CSV保存</button></div><div id="dealReport"></div></section><div class="report-head"><h3 id="inboxHeading">受信した販売代行・査定依頼一覧</h3><button class="edit" id="reloadInbox">再読込</button></div>
 <p id="inboxMsg" role="status" class="scope"></p><div id="inbox"></div><h3>マスター管理レーダー</h3>
 <p class="scope">査定を許可した契約倉庫の現在庫を、倉庫別・数量の多い順に表示します。余剰目安は現在庫から発注点を引いた個数です。</p>
 <button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキング作業表</h2><div id="pickMap"></div>
 <div id="cart"><p id="cartBar"></p><div class="sheetHead" id="sheetHead"><span>順</span><span>棚・段 ／ 商品名</span><span>数量</span><span>完了</span></div><div id="cartList"></div></div><button id="finishAll">一括出庫を完了</button></section>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
-<section id="searchPage"><h2>検索・出庫</h2><label class="quickSearch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><use href="#i-search"/></svg><input type="search" id="query" aria-label="在庫を検索" placeholder="商品名・よみがなで検索"></label>
+<section id="searchPage"><details id="todayBox" hidden class="vnBox"><summary id="todayTitle"></summary><div class="vnGrid" id="todayItems"></div></details><h2>検索・出庫</h2><label class="quickSearch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><use href="#i-search"/></svg><input type="search" id="query" aria-label="在庫を検索" placeholder="商品名・よみがなで検索"></label>
 <div id="searchMap"><div id="sharedMap"><div class="mapHead"><h3>棚の見取り図</h3><button id="foldMap" class="edit">閉じる</button></div>
 <div id="mapBody"><div class="actions" id="walking" hidden><label class="consent"><input type="checkbox" id="lines">経路を表示</label><button id="restartWalk" class="edit">入口から再計算</button></div><div id="mapTools" hidden>
 <label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
@@ -707,7 +724,10 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
 <label><span>数量</span><input id="quantity" max="999999999" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
 <small id="rackHint" class="scope"></small><details id="extras"><summary>詳細設定・保管条件</summary><label><span>発注点</span><input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric"></label><label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 目印メモ</span><textarea id="newGuide" rows="1" maxlength="500"></textarea></label>
 <label><span>保管状態</span><select id="newAccess"></select></label>
-<label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 注意メモ</span><textarea id="newWarning" rows="1" maxlength="500"></textarea></label><div id="newTags"></div></details><button>在庫を保存</button></form></section>
+<label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 注意メモ</span><textarea id="newWarning" rows="1" maxlength="500"></textarea></label><details class="vnBox" id="newFinance"><summary>原価・確保在庫（管理者）</summary><small>原価は倉庫の共有データに含まれます。機密情報は登録しないでください。</small>
+ <label>単価（円）<input id="newCost" type="number" min="0" max="999999999" step="0.01"></label>
+ <label>確保数<input id="newKeep" type="number" min="0" max="999999999"></label>
+ <label>保有理由<input id="newWhy" maxlength="100"></label><small>保有理由を登録した商品は一括査定候補から除外します。追加入庫での空欄は既存値を維持します。</small></details><div id="newTags"></div></details><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>倉庫の設定</h2><form id="settings">
 <h3>滞留在庫の集計条件</h3><div class="pair"><label>新規入庫の期間（日）<input id="freshDays" type="number" min="0" max="365" required></label><label>長期滞留の基準（日）<input id="idleDays" type="number" min="1" max="3650" required></label></div>
 <h3>保管条件の選択肢</h3><p class="scope">1行に1項目。削除しても商品の登録済み条件は残ります。</p><details><summary>分類ごとの選択肢を編集</summary><div id="tagFields"></div></details><label class="consent"><input id="allowNegative" type="checkbox">マイナス在庫を許可</label>
@@ -775,7 +795,7 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
 <div><span>総在庫数</span><strong id="itemTotal"></strong><small id="itemKinds"></small></div>
 <div><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 要発注（不足）</span><strong id="lowTotal"></strong><small>発注点以下の在庫行</small></div>
 <div><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg> 長期滞留候補</span><strong id="idleTotal"></strong><small>30日以上経過・日付不明を除く</small></div></div>
-<div id="metricBars"></div><p class="scope" id="analysisScope"></p>
+<div class="vnBox" id="moneyReport"></div><div id="metricBars"></div><p class="scope" id="analysisScope"></p>
 <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trend"/></svg> 出庫頻度ランキング TOP5</h3><ol id="ranking"></ol>
 <p class="scope">出庫頻度の高い商品を入口近くの棚へ移動すると、ピッキングの移動時間を短縮できます。</p>
 <div class="report-head"><h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 滞留在庫の現金化・処分</h3><button id="cashAll"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 現金化データ作成（一括）</button></div>
@@ -789,12 +809,23 @@ body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest lab
 <p class="scope">報告は運営のサポート画面とこの倉庫の報告履歴に保存されます。</p><div class="actions"><button id="saveIdea"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mail"/></svg> 運営に報告する</button><button type="button" id="legacyMail" class="edit">メールを開く</button><button type="button" id="copyIdea" class="edit">文面をコピー</button></div></form>
 <p class="scope" id="ideaStatus" role="status"></p><details id="previousReports"><summary>報告履歴</summary><div id="reportArchive"></div></details></dialog>
 <dialog id="menu" class="panel"><div class="report-head"><h2>メニュー</h2><form method="dialog"><button class="edit">閉じる</button></form></div><div id="menuList"></div><div id="tools"></div></dialog>
+<dialog class="panel" id="consultBox"><div class="report-head"><h2>余剰在庫の販売相談</h2><button class="edit" id="consultClose">閉じる</button></div>
+<p>在庫管理の導入前でも相談できます。型番が分かる未使用の規格品を中心に、再販売の可否を確認します。廃棄物の回収は承っていません。</p>
+<form id="consultForm"><label>ご希望<select id="consultPlan"><option>販売代行の相談</option><option>法人一括査定の相談</option><option>まずは相談したい</option></select></label>
+<label>会社名・担当者名<input id="consultWho" required maxlength="100"></label>
+<label>商品名・型番・数量・状態<textarea id="consultWhat" rows="4" required maxlength="600"></textarea></label>
+<p class="scope">メールの下書きを作成します。写真・Excelはメールで添付してください。送信すると送信元アドレスが事務局に伝わります。倉庫IDやPINは記載しないでください。</p>
+<button>メールで相談する</button><button class="edit" type="button" id="consultCopy">相談文をコピー</button><p>vernard.office@gmail.com</p><p id="consultStatus" role="status"></p></form></dialog>
+<dialog class="panel" id="dealBox"><form id="dealForm"><div class="report-head"><h2>販売案件の記録</h2><button id="dealClose" type="button" class="edit">閉じる</button></div><div class="vnGrid" id="dealFields"></div><p id="dealCalc"></p><p class="scope">端末内に保存します。顧客の氏名・連絡先・倉庫IDは入力しないでください。</p><button>この端末に保存</button><p id="dealError" role="alert"></p></form></dialog>
 <dialog id="confirmEntry" class="panel"><h2>登録内容の確認</h2><div id="entryPreview"></div><div class="actions"><button id="revise" class="edit">修正する</button><button id="approve">登録を確定</button></div></dialog>
 <dialog class="panel" id="balanceDialog"><form id="balanceForm"><h2>在庫差異の確認</h2><p id="balanceText"></p><label>差異の理由<input required maxlength="150" id="balanceReason"></label><div class="actions"><button type="button" class="edit" id="balanceCancel">取り消す</button><button>確認して出庫</button></div></form></dialog>
 <div id="dock"><button id="dockSearch"></button><button id="dockPick"></button><button id="dockNote"></button><button id="dockMenu"></button></div><dialog class="panel" id="guideDialog" aria-label="使い方ガイド"><h2>ピッキングの流れ</h2><ol class="steps"><li>商品を検索し、必要な個数分「ピッキングリストに追加」を押します。</li><li>ピッキングリストの地図で棚の番号を確認し、棚順に商品と数量を照合してチェックします。</li><li>全件のチェック後に「一括出庫を完了」を押します。確認後、在庫と作業表が同時に更新されます。</li></ol><form method="dialog"><button>閉じる</button></form></dialog>
 <dialog class="panel" id="productDialog" aria-labelledby="productHeading"><h2 id="productHeading"></h2><div id="productInfo"></div><form method="dialog"><button class="edit">閉じる</button></form></dialog>
 <dialog id="notesDialog" aria-labelledby="notesTitle"><h2 id="notesTitle">保管情報の編集</h2><p id="notesItem"></p>
-<form id="notesForm"><div id="editTags"></div><label>よみがな（50音順・任意）<input id="editReading" maxlength="160"></label><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
+<form id="notesForm"><details class="vnBox" id="editFinance"><summary>原価・確保在庫（管理者）</summary><small>原価は倉庫の共有データに含まれます。機密情報は登録しないでください。</small>
+ <label>単価（円）<input id="editCost" type="number" min="0" max="999999999" step="0.01"></label>
+ <label>確保数<input id="editKeep" type="number" min="0" max="999999999"></label>
+ <label>保有理由<input id="editWhy" maxlength="100"></label><small>保有理由を登録した商品は一括査定候補から除外します。追加入庫での空欄は既存値を維持します。</small></details><div id="editTags"></div><label>よみがな（50音順・任意）<input id="editReading" maxlength="160"></label><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
 <label>保管状態<select id="editAccess"></select></label>
 <label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
 <dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の販売代行・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
@@ -920,7 +951,7 @@ begin
   with eligible as materialized (
     select r.* from warehouse_private.rooms r where r.active
       and r.secret_hash<>sha256(convert_to('demo-warehouse','UTF8'))
-      and (not (r.doc ? 'allowAppraisal') or r.doc->'allowAppraisal'='true'::jsonb)
+      and r.doc->'allowAppraisal'='true'::jsonb
   ), stocks as (
     select w.radar_id,coalesce(nullif(trim(w.radar_label),''),'倉庫 '||left(w.radar_id::text,8)) label,
       x->>'name' name, x->>'shelf' shelf_id, x->>'level' level_id,
@@ -957,6 +988,149 @@ commit;
 <script>
 "use strict";
 const el = id => document.getElementById(id);
+// 追加した画面も DOM の textContent を使い、入力値を HTML として展開しません。
+function action(text,fn){const b=node("button",text,"edit");b.type="button";b.onclick=fn;return b;}
+const finFields={Cost:"unitCost",Keep:"reserveQty",Why:"holdReason"};
+const yen=n=>"¥"+Number(n).toLocaleString("ja-JP",{maximumFractionDigits:2});
+function applyFinance(row,prefix){
+  if(!admin())return;
+  for(const [suffix,key] of Object.entries(finFields)){
+    const v=el(prefix+suffix).value.trim();
+    if(v)row[key]=suffix==="Why"?v:Number(v);
+    else if(prefix==="edit")delete row[key];
+  }
+}
+// 販売相談はログインとは独立。公開フォームに倉庫の合言葉を渡さない。
+el("consultOpen").onclick=()=>el("consultBox").showModal();
+el("consultClose").onclick=()=>el("consultBox").close();
+el("consultBox").onclose=()=>{el("consultForm").reset();el("consultStatus").textContent="";};
+const inquiry=()=>[el("consultPlan").value,el("consultWho").value,el("consultWhat").value].join("\n\n");
+el("consultForm").onsubmit=e=>{
+  e.preventDefault();location.href="mailto:vernard.office@gmail.com?subject="+encodeURIComponent("VER-NARD 事前相談")+"&body="+encodeURIComponent(inquiry());
+  el("consultStatus").textContent="メールアプリで内容を確認して送信してください。開かない場合はコピーをお使いください。";
+};
+el("consultCopy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(inquiry());el("consultStatus").textContent="コピーしました。";}
+  catch{prompt("相談文を選択してコピーしてください。",inquiry());}
+};
+// 作業者は検索を優先し、管理者だけに確認事項を表示。既存の絞り込みを再利用します。
+function today(){
+ const box=el("todayBox"),items=el("todayItems");
+ box.hidden=el("newFinance").hidden=!admin()||!state;
+ items.replaceChildren();if(box.hidden)return;
+ const rows=state.rows,empty=!rows.length,issues=rows.filter(r=>r.qty<0).length,
+ low=rows.filter(r=>r.qty>=0&&r.qty<=(r.minimum??1)).length,idle=rows.filter(r=>classify(r).eligible).length;
+ el("todayTitle").textContent=empty?"最初の商品を登録する":(issues+low+idle+picks.length?"本日の確認事項":"現在、確認が必要な項目はありません");
+ if(box.dataset.empty!==String(empty)){box.open=empty;box.dataset.empty=String(empty);}
+ const jump=(page,id)=>{tab(page);requestAnimationFrame(()=>el(id).scrollIntoView({block:"center"}));};
+ if(empty){
+   items.append(action("ExcelのCSVから",()=>jump("settings","importFile")),action("商品を1つ登録",()=>tab("add")),action("図面から作成",()=>jump("settings","floorFile")),action("あとで設定",()=>box.open=false));
+ }else{
+   const show=mode=>{switchView(mode);el("count").scrollIntoView({block:"center"});};
+   for(const [title,n,fn] of [["在庫差異",issues,()=>show("loss")],["要発注",low,()=>show("low")],["自分の作業表",picks.length,()=>tab("picking")],["査定検討",idle,()=>jump("analytics","idleList")]])if(n)items.append(action(title+" "+n+"件",fn));
+   if(items.children.length)el("todayTitle").textContent+=" ・ "+items.children.length+"項目";
+ }
+}
+// 30日未満の記録から需要を推測しません。月換算の基準は30日、観測上限は90日です。
+function demand(r){
+ const d=Math.min(90,Math.floor((Date.now()-Date.parse(r.flow?.since))/86400000));
+ if(!(d>=30))return null;
+ const day=Math.floor(Date.now()/86400000);
+ const q=Object.entries(r.flow.daily||{}).reduce((a,[k,v])=>a+(+k>day-d&&+k<=day?Number(v):0),0);
+ return {d,q,rate:q*30/d,months:q?r.qty*d/(q*30):null};
+}
+function stockExplanation(r){
+ const a=demand(r);
+ return [Number.isFinite(r.unitCost)?"原価 "+yen(r.unitCost*Math.max(0,r.qty)):"単価未登録","確保 "+(r.reserveQty||0)+"個",r.holdReason?"保有理由 "+r.holdReason:"",a? a.d+"日間で"+a.q+"個出庫"+(a.q?" ／ 月平均 "+a.rate.toFixed(1)+"個・約"+a.months.toFixed(1)+"か月分":""):"月平均は観測30日後に表示"].filter(Boolean).join(" ｜ ");
+}
+function stats(parent,entries){
+ const g=node("div","","vnGrid");
+ for(const [label,value] of entries){const card=node("div","");card.append(node("small",label),node("strong",value));g.append(card);}
+ parent.append(g);
+}
+function moneyReport(){
+ const box=el("moneyReport"),rows=state.rows.filter(r=>r.qty>0),priced=rows.filter(r=>Number.isFinite(r.unitCost));
+ const worth=fn=>priced.length?yen(priced.reduce((a,r)=>a+fn(r,classify(r))*r.unitCost,0)):"未登録";
+ box.replaceChildren(node("h3","保管在庫の原価"));
+ stats(box,[["総原価",worth(r=>r.qty)],["長期滞留",worth((r,c)=>c.idle?r.qty:0)],["査定検討分",worth((r,c)=>c.eligible?c.free:0)]]);
+ box.append(node("small","単価登録 "+priced.length+" / "+rows.length+"行。未登録分を除く参考原価です。売却額・還元額とは異なります。原価や保有理由は各商品の保管情報で編集できます。"));
+ const slow=rows.filter(r=>demand(r)?.months>=12);
+ if(slow.length){
+   box.append(node("h3","出庫があっても12か月分以上ある在庫"));
+   for(const r of slow)box.append(node("p",r.name+" ／ "+place(r)),node("small",stockExplanation(r)));
+   box.append(node("small","実出庫を30日換算した目安です。季節性や予備品の必要性を確認してください。"));
+ }
+}
+// 台帳は運営者の専用端末でのみ利用。倉庫の共有文書へ売上や手数料を混入させません。
+const dealKeys=[
+ ["title","案件名・商品名","text"],["phase","状況",["査定","受託","出品中","売却","精算済","返却"]],
+ ["units","受託数","number"],["sold","売却数","number"],["start","受託日","date"],["due","販売期限","date"],
+ ["date","売上計上日","date"],["sales","売上（円）","number"],["pay","顧客還元（円）","number"],["fees","販売手数料（円）","number"],["ship","送料・梱包（円）","number"],["other","その他直接費（円）","number"],["time","作業時間（分）","number"],["memo","型番・条件・返却メモ","text"]];
+const ledgerKey="vernard.ops.v1";
+const profit=r=>r.sales-r.pay-r.fees-r.ship-r.other;
+const isoLocal=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function ledger(){
+ const data=JSON.parse(localStorage.getItem(ledgerKey)||"[]");
+ if(!Array.isArray(data))throw Error("台帳を確認してください。");
+ return data;
+}
+function drawDeals(){
+ const box=el("dealReport");box.replaceChildren();if(accessMode!=="master")return;
+ const month=el("dealMonth").value||isoLocal(new Date()).slice(0,7);el("dealMonth").value=month;
+ let rows;try{rows=ledger()}catch{box.textContent="台帳を読み込めません。ブラウザの保存設定を確認してください。";return;}
+ const booked=rows.filter(r=>r.date?.slice(0,7)===month),total=fn=>booked.reduce((a,r)=>a+fn(r),0);
+ stats(box,[["売上",yen(total(r=>r.sales))],["還元予定含む",yen(total(r=>r.pay))],["直接費",yen(total(r=>r.fees+r.ship+r.other))],["直接費控除後",yen(total(profit))]]);
+ const goal=node("progress","");goal.max=100000;goal.value=Math.max(0,total(profit));goal.style.width="100%";goal.setAttribute("aria-label","月10万円に対する進捗");
+ box.append(goal,node("small","直接費控除後の月間目標 10万円 ／ "+(total(profit)/1000).toFixed(1)+"%"));
+ box.append(node("small","計上日基準。固定費・自身の人件費は含みません。以下は全期間の案件です。"));
+ for(const r of rows){
+   const line=node("div","","vnRow"),due=r.due?Math.round((Date.parse(r.due)-Date.parse(isoLocal(new Date())))/86400000):null;
+   line.append(action(r.title,()=>openDeal(r.id)),node("small",r.phase+" ｜ "+r.sold+"/"+r.units+"個 ｜ "+yen(profit(r))+(due!==null&&!["精算済","返却","売却"].includes(r.phase)?" ｜ "+(due<0?"期限超過": "残り"+due+"日"):"")));
+   box.append(line);
+ }
+}
+el("dealMonth").onchange=drawDeals;
+el("newDeal").onclick=()=>openDeal(crypto.randomUUID());
+el("dealClose").onclick=()=>el("dealBox").close();
+el("dealCsv").onclick=()=>{
+ if(accessMode!=="master")return;
+ try{downloadCsv("販売案件",[["ID",...dealKeys.map(k=>k[1]),"直接費控除後"],...ledger().map(r=>[r.id,...dealKeys.map(k=>r[k[0]]),profit(r)])]);}catch{notice("台帳を出力できません。");}
+};
+function openDeal(id){
+ if(accessMode!=="master")return;
+ let base;try{base=ledger().find(r=>r.id===id);}catch{return notice("台帳を読み込めません。");}
+ const fields=el("dealFields"),err=el("dealError");fields.replaceChildren();err.textContent="";
+ const values={units:1,title:"案件 "+id.slice(0,8),...base},inputs={};
+ for(const [k,label,type] of dealKeys){
+  const l=node("label",label),i=node(Array.isArray(type)?"select":"input","");
+  if(Array.isArray(type)){for(const v of type)i.add(new Option(v,v));}
+  else{i.type=type;i.maxLength=180;}
+  if(type==="number"){i.min=0;i.max=999999999;i.required=true;}
+  if(k==="title")i.required=true;
+  i.value=values[k]??(type==="number"?0:i.value);inputs[k]=i;l.append(i);fields.append(l);
+ }
+ const read=()=>Object.fromEntries(dealKeys.map(([k,,t])=>[k,t==="number"?Number(inputs[k].value):inputs[k].value.trim()]));
+ fields.oninput=e=>{
+  if(e?.target===inputs.pay)inputs.pay.dataset.manual="1";
+  if(e?.target===inputs.start&&inputs.start.value&&!inputs.due.value){const d=new Date(inputs.start.value+"T12:00");d.setDate(d.getDate()+60);inputs.due.value=isoLocal(d);}
+  if(e?.target===inputs.sales&&(!base||!base.sales)&&!inputs.pay.dataset.manual)inputs.pay.value=Math.floor(inputs.sales.value/2);
+  el("dealCalc").textContent="直接費控除後 "+yen(profit(read()))+" ／ 還元額は合意条件に合わせて確認してください。";
+ };
+ fields.oninput();el("dealBox").showModal();
+ el("dealForm").onsubmit=e=>{
+  e.preventDefault();if(accessMode!=="master")return;
+  const r=read();
+  if(!r.title||r.sold>r.units||r.start&&r.due&&r.due<r.start)return err.textContent="案件名、数量、期限を確認してください。";
+  if((r.sales||r.pay||r.fees||r.ship||r.other)&&!r.date)return err.textContent="売上・経費の計上日を指定してください。";
+  try{
+   const rows=ledger();
+   if(JSON.stringify(rows.find(x=>x.id===id))!==JSON.stringify(base))return err.textContent="別の画面で更新されました。開き直してください。";
+   localStorage.setItem(ledgerKey,JSON.stringify([{...r,id},...rows.filter(x=>x.id!==id)]));
+   el("dealBox").close();drawDeals();
+  }catch{err.textContent="保存できません。端末の空き容量と保存設定をご確認ください。";}
+ };
+}
+
 // 規約はログイン前に読めます。閉じるボタンとEscキーはブラウザ標準のdialogに任せます。
 el("termsOpen").onclick=()=>{
   el("termsDialog").showModal();
@@ -1057,6 +1231,7 @@ async function enterWorkspace() {
     permissions();
   }
 
+  today();
   el("workOperator").append(document.querySelector(".operator"));
   document.body.classList.remove("gated");
   el("secret").value="";
@@ -1125,6 +1300,10 @@ function sampleWarehouse(){
     const qty=[128,5,24,36,0,18,-2,6][i],days=[90,20,1,95,70,55,24,45][i],out=[2,8,null,42,3,null,1,null][i];
     return {name,qty,minimum:5,shelf:"s"+i,level:"l"+i%3,access:i===3?"high":"front",createdAt:i===7?null:iso(days),flow:{in:qty+(out?10:0),out:out?10:0,lastIn:iso(days),lastOut:out?iso(out):null,complete:i!==7},guide:i===0?"入口から左手、青い箱":"",warning:i===0?"隣のM5とサイズを照合してください。":"",issue:i===6?{name:"田中",at:iso(1),reason:"先行出荷分の入庫記録を確認中"}:undefined};
   });
+  rows.forEach((r,i)=>{r.unitCost=[18,420,350,2400,90,630,6500,1800][i];r.flow.since=r.createdAt;});
+  rows[0].flow.daily={[Math.floor(Date.now()/86400000)-2]:10};
+  rows[3].flow.daily={[Math.floor(Date.now()/86400000)-42]:10};
+  rows[5].reserveQty=8;
   const grid=Array(48).fill(".");
   [1,2,5,6,25,26,29,30].forEach((k,i)=>grid[k]="s:s"+i);
   grid[40]="@";grid[47]="!";grid[19]=grid[20]="#";
@@ -1289,7 +1468,7 @@ function accept(data,ownWrite=false) {
     state.routeOrigin ??= {x:0,y:100};
     drawManuals();
     drawIdeas();
-    state.allowAppraisal ??= true;
+    state.allowAppraisal ??= false;
     const previous=member();
     el("operator").replaceChildren(new Option("担当者を選択",""),...state.staff.map(m=>new Option(displayName(m.name,m.role),m.name)));
     el("operator").value=session?.name||preferredActor;
@@ -1330,6 +1509,7 @@ const statuses=["未対応","査定中","商談中","完了","対象外"];
 withIcon(el("inboxHeading"),"mail","受信した販売代行・査定依頼一覧");
 el("reloadInbox").onclick=loadInbox;
 async function loadInbox(){
+  drawDeals();
   const gen=generation,button=el("reloadInbox"),msg=el("inboxMsg"),list=el("inbox");
   if(accessMode!=="master"||button.disabled)return;
   msg.classList.remove("serverError");button.disabled=true;list.inert=true;msg.textContent="受信トレイを確認中…";
@@ -1360,6 +1540,7 @@ async function loadInbox(){
           select.value=r.status;select.disabled=true;result.classList.add("serverError");result.textContent=error.message;
         }finally{if(gen===generation){list.inert=false;button.disabled=false;}}
       };
+      card.append(action("案件台帳を開く",()=>openDeal(String(r.id))));
       card.append(node("time","受信　"+new Date(r.received_at).toLocaleString("ja-JP")),fields,detail,label,result);list.append(card);
     }
     msg.textContent=rows.length?rows.length+"件 ・ 新着順":"受信した依頼はありません。";
@@ -1458,6 +1639,7 @@ function clearRadar() {
   contractBusy=false;contractKey="";contractEpoch++;
   el("contracts").inert=false;el("contracts").replaceChildren();el("contractsMsg").textContent="";
   el("contractsMsg").classList.remove("serverError");
+  el("dealReport").replaceChildren();el("dealFields").replaceChildren();el("dealBox").close();
   el("inbox").replaceChildren();el("inboxMsg").textContent="";el("reloadInbox").disabled=false;
   document.body.classList.remove("master-view");
   el("radar").hidden=true;
@@ -1797,6 +1979,7 @@ function render() {
   el("all").setAttribute("aria-pressed",String(view==="all"));
   drawCart();
   const matching = state.rows.filter(row => normalize(row.name).includes(query) || normalize(row.reading||"").includes(query));
+  today();
   const missing=state.rows.filter(r=>r.qty<0);
   el("differences").hidden=!missing.length&&view!=="loss";
   withIcon(el("differences"),"warning","在庫差異・要確認 "+missing.length+"件");
@@ -2064,6 +2247,8 @@ function editHandling(row) {
   if (!requireOperator()) return;
   const originalRevision=revision, originalWarehouse=generation;
   el("notesItem").textContent=place(row)+" ／ "+row.name;
+  el("editFinance").hidden=!admin();
+  for(const [key,prop] of Object.entries(finFields))el("edit"+key).value=row[prop]??"";
   tagsForm("edit",row.tags||[]);
   el("editReading").value=row.reading || "";
   el("editGuide").value=row.guide || "";
@@ -2077,6 +2262,7 @@ function editHandling(row) {
     }
     const next=structuredClone(state);
     const target=next.rows.find(item=>same(item,row));
+    applyFinance(target,"edit");
     target.reading=el("editReading").value.trim();
     target.guide=el("editGuide").value.trim();
     target.access=el("editAccess").value;target.tags=selectedTags("edit");
@@ -2095,7 +2281,11 @@ function moved(row,delta,first=false){
   row.flow??={in:0,out:0,complete:first};
   const f=row.flow;
   if(delta>0){f.in+=delta;f.lastIn=at;}
-  if(delta<0){f.out-=delta;f.lastOut=at;}
+  // 日単位で直近90日の実出庫だけを保持。旧データの観測開始日は推測しません。
+  f.since??=at;
+  const day=Math.floor(Date.now()/86400000);
+  f.daily=Object.fromEntries(Object.entries(f.daily||{}).filter(([k])=>+k>day-90));
+  if(delta<0){f.daily[day]=(f.daily[day]||0)-delta;f.out-=delta;f.lastOut=at;}
   f.lastId=crypto.randomUUID();
   if(row.qty>=0)delete row.issue;
 }
@@ -2114,6 +2304,7 @@ el("entry").onsubmit = event => {
   for(const [key,value] of [["商品名",row.name],["棚・段",place(row)],["入庫数量",row.qty+"個"],["現在庫",(existing?.qty||0)+" → "+((existing?.qty||0)+row.qty)+"個"]]){
     const line=node("div","");line.append(node("span",key),node("strong",value));box.append(line);
   }
+  if(admin()&&el("newCost").value)box.append(node("p","保管行全体の単価を "+yen(el("newCost").value)+" に設定します。"));
   el("confirmEntry").showModal();
   entryAction=()=>{
   if(rev!==revision||gen!==generation||saving)return notice("共有在庫が更新されました。内容を再確認してください。");
@@ -2122,6 +2313,7 @@ el("entry").onsubmit = event => {
   else next.rows.push({...row,createdAt:new Date().toISOString()});
   const target = existing || next.rows.at(-1);
   const before = existing ? target.qty-row.qty : 0;
+  applyFinance(target,"new");
   target.reading=el("newReading").value.trim() || target.reading || "";
   target.guide=el("newGuide").value.trim() || target.guide || "";
   target.warning=el("newWarning").value.trim() || target.warning || "";
@@ -2901,8 +3093,8 @@ function classify(r,now=Date.now()){
     else if(f?.complete)group=days>=limit?"長期未出庫":"未出庫・経過観察";
   }
   const idle=["出庫停滞","長期未出庫"].includes(group);
-  const free=Math.max(0,r.qty-(r.minimum??1));
-  const eligible=idle&&recent>=limit&&free>0&&r.access!=="hold"&&!(r.tags||[]).some(t=>["保留","検品待ち","破損"].includes(t));
+  const free=Math.max(0,r.qty-Math.max(r.minimum??1,r.reserveQty||0));
+  const eligible=idle&&!r.holdReason&&recent>=limit&&free>0&&r.access!=="hold"&&!(r.tags||[]).some(t=>["保留","検品待ち","破損"].includes(t));
   return {r,group,idle,days,recent,eligible,free};
 }
 function renderAnalytics() {
@@ -2911,6 +3103,7 @@ function renderAnalytics() {
   // マイナス行は他商品の現物数から引かず、照合すべき差異として別記します。
   const deficit=state.rows.reduce((sum,r)=>sum+Math.max(0,-r.qty),0);
   el("itemKinds").textContent="登録商品 "+report.total+"種類"+(deficit?" ／ 別途マイナス "+deficit+"個":"");
+  moneyReport();
   const review=state.rows.map(r=>classify(r));
   const stocked=state.rows.filter(row=>row.qty>0);
   const used=new Set(stocked.map(row=>JSON.stringify([row.shelf,row.level]))).size;
@@ -2950,6 +3143,7 @@ function renderAnalytics() {
       body.append(node("strong",r.name+" ／ "+place(r)+"　"+r.qty+"個"));
       const f=r.flow;
       body.append(node("small",r.createdAt?"初回入庫 "+date(r.createdAt):"入庫日不明（過去データ）"));
+      body.append(node("small",stockExplanation(r)));
       if(f?.lastIn)body.append(node("small","最終入庫 "+date(f.lastIn)));
       body.append(node("small",f?.lastOut?"最終出庫 "+date(f.lastOut)+" ／ "+days+"日経過":f?.complete?"初回入庫から "+days+"日経過・未出庫":"過去の出庫状況は不明"));
       line.append(body);
@@ -3864,7 +4058,7 @@ begin
  return result || jsonb_build_object('warehouses',(
    select coalesce(jsonb_agg(jsonb_build_object(
      'id',r.radar_id,'label',coalesce(nullif(trim(r.radar_label),''),'倉庫 '||left(r.radar_id::text,8)),
-     'active',r.active,'allowAppraisal',coalesce(r.doc->'allowAppraisal'='true'::jsonb,true)
+     'active',r.active,'allowAppraisal',coalesce(r.doc->'allowAppraisal'='true'::jsonb,false)
    ) order by r.radar_label,r.radar_id),'[]'::jsonb) from warehouse_private.rooms r
  ));
 end $$;
