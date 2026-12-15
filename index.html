@@ -494,10 +494,119 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 #map.floor,#gridDraft{min-width:calc(var(--cols,8) * 34px);max-width:max(100%,calc(var(--cols,8) * 34px))}
 #gridDraft .tile.blank,#map.floor .tile.blank{background:#e5e7eb;border:1px dashed #94a3b8}
 #results article.sold{padding-right:0}
+/* 白と墨色、操作を示す青だけで情報に強弱をつける。下部ナビは画面を狭めないようスマホ限定。 */
+:root:not([data-theme="dark"]){--bg:#f5f6f8;--line:#e0e4eb;--ink:#131720;--muted:#525b6b;--accent:#174fd1;--wash:#eff4ff}
+:root[data-theme="dark"]{--accent:#94b6ff;--wash:#192541}
+body label,body .scope,#sortLabel,body #manualList small{color:var(--muted)}
+body h3,body .panel label,body .panel h2,body #entry label,body #cashRequest label{color:var(--ink)}
+#trial{margin:14px 0 5px;width:100%;height:44px}
+#trial+small{display:block;text-align:center;font-size:11px}
+#dock,.gated #dock,.master-view #dock{display:none}
+#menuList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#menuList button{margin:0;font-size:14px}
+#tools{margin-top:14px;border-top:1px solid var(--line)}
+#entry details{padding:10px 0;border-block:1px solid var(--line)}summary{cursor:pointer}
+#entry details label{margin-top:9px}#entry .tagBox label,.tagBox label{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font-size:13px;margin:4px;border-radius:7px;background:var(--bg)}
+#entry .tagBox input,.tagBox input,#idleList input[type=checkbox]{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--accent)}
+#entry .tagBox label:has(:checked),.tagBox label:has(:checked){background:var(--wash);color:var(--accent)}
+#entry .tagBox b,.tagBox b{display:block;font-size:13px;margin:14px 0 3px}
+#entryPreview div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#entryPreview div:last-child{font-size:20px;font-weight:700}
+.panel .actions{margin-top:16px}
+#searchPage{display:flex;flex-direction:column;gap:14px}
+#searchPage h2,#sharedMap h3,#count,#searchPage .quickSearch,#searchPage .filters,#sortLabel,#searchPage #map{margin:0}
+#searchPage h2{font-size:22px;letter-spacing:.02em}
+#searchPage #query{border-radius:10px;height:46px}
+#found{order:1;min-width:0}#found:has(#results[hidden]){display:none}
+#searchMap{order:2;min-width:0}#searchPage .filters,#differences,#searchPage #legend,#export{order:3;align-self:flex-start}
+#searchPage .filters{display:flex;flex-wrap:wrap;gap:8px}
+.foundTop,.mapHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.foundTop{font-size:12px}.mapHead{margin:0 0 8px}
+#count,.mapHead h3{font-size:15px}
+#rowHint{display:none}
+#results article{padding:15px 4px;gap:12px}
+#results article:first-child{border-top:0}
+#results .product-link strong{font-size:17px}
+#results .stock-line span{font-size:14px;font-weight:600}
+#results .stock-line small{padding:2px 6px;font-size:11px}
+#results .amount{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#results .stock-buttons button{border-radius:9px;min-height:40px}
+#results .stock-buttons .primary,#entry>button,#approve,#finishAll{background:#174fd1;color:white;border:1px solid #174fd1}
+#results .stock-buttons .pick-add{color:var(--accent);border-color:var(--line);background:var(--paper)}
+#results .sold .amount{color:var(--muted)}
+#results .sold{border-left-color:#a1a1aa}
+#results .loss{border-left:5px solid #ea850b}
+#results .loss .amount,#differences{color:#b45505}
+:root[data-theme="dark"] #results .loss .amount,:root[data-theme="dark"] #differences{color:#ffb454}
+#results .issue{grid-column:1/-1;font-size:13px;overflow-wrap:anywhere}
+#results.focus article{position:relative;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:16px;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 14px #10234309}
+#results.focus .product-link{display:contents}
+#results.focus .product-link strong{grid-column:1/-1;font-size:20px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#results.focus .stock-line{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:4px;overflow-wrap:anywhere}
+#results.focus .stock-line span{font:700 clamp(20px,6.5vw,28px)/1.25 'Plus Jakarta Sans',sans-serif;grid-column:1/-1}
+#results.focus .stock-line svg{color:var(--accent)}
+#results.focus .stock-line small{width:fit-content}
+#results.focus .amount{display:block;border-left:1px solid var(--line);padding-left:15px;font-size:clamp(28px,8vw,38px)}
+#results.focus .amount.long{font-size:17px}
+#results.focus .amount small:first-child{display:block;font-size:13px;margin:0 0 5px}
+#results.focus .amount small:last-child{margin-left:4px}
+#results.focus .stock-buttons{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px}
+#results.focus .stock-buttons button{font-size:15px;height:44px;width:100%}
+#results.focus .short{border-left:5px solid #dc2626}
+#results.focus .loss{border-left:5px solid #ea850b}
+#results.focus .sold{border-left:5px solid #9ca3af}
+#found:has(.focus) #sortLabel{display:none}
+#idleList label{display:flex;align-items:center;gap:8px}
+#idleList .report-row{gap:12px}#idleList .report-row>div{flex:1 1 230px;min-width:0;overflow-wrap:anywhere}
+#idleList input[type=number]{width:85px;min-height:32px}
+#notice:not(:empty){z-index:14}
+#walking{justify-content:space-between}
+#tools button,#menuList button{min-height:40px}
+#gridDraft .tile.chosen{outline:3px solid var(--accent);outline-offset:-3px}
+#gridDraft{user-select:none;-webkit-user-select:none}
+#gridDraft.painting{touch-action:none}
+#gridDraft .exit,#map.floor .exit{background:#047857;color:white}
+#gridDraft .tile,#map.floor .tile{font-weight:600}
+#gridPanel .actions{margin-block:8px}
+#shelves .editrow{grid-template-columns:1fr 1fr 1fr auto}
+#shelves .editrow select{min-width:0}
+@media(min-width:901px){
+ main,.mast-inner,.nav-shell nav,.toolbar{max-width:1130px}
+ #searchPage{display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:20px 30px}
+ #searchPage>*{grid-column:1}
+ #searchMap{grid-column:2;grid-row:1/9;position:sticky;top:16px}
+ #searchPage .stock-buttons{grid-column:1/-1}
+ #results.focus .stock-buttons{grid-template-columns:1.6fr 1fr}
+ #searchPage #results:not(.focus) article{grid-template-columns:1fr auto}
+}
+@media(max-width:900px){
+ body:not(.gated):not(.master-view){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .nav-shell,.toolbar,.app-name,.mark,#connected:not(.serverError){display:none}
+ .support #connected{display:block}
+ body:not(.gated):not(.master-view) #dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);z-index:25;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+ #dock button{color:var(--muted);display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;background:transparent;border:0;min-height:55px;font-size:12px;padding:3px}
+ #dock button[aria-pressed=true]{color:var(--accent);font-weight:700;background:var(--wash)}
+ #dock svg{height:21px;width:21px}
+ #saveSettings,#notice:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom))}
+ .mast-inner{padding:10px 16px 6px}.mast{background:var(--paper);border-bottom:1px solid var(--line)}
+ .status-row{margin:3px 0 0;gap:4px}#sync{font-size:11px}#workOperator .operator>span{display:none}
+ #workOperator #operator:disabled{border:0;background:transparent;padding:0;height:26px;min-height:26px;font-size:12px;width:42vw}
+ .header-tools{gap:6px}
+ #logout{width:35px;min-height:35px;font-size:0;padding:0}
+ #logout svg{font-size:17px;width:18px;height:18px}
+ main{padding:14px 12px}
+ section{padding:16px;border-radius:15px}
+ #shelves .editrow{grid-template-columns:1fr auto}
+ #shelves .editrow select{grid-column:1/-1;grid-row:auto}
+ #shelves .editrow button{grid-column:2;grid-row:1}
+}
+#idleList details{border-top:1px solid var(--line);padding:13px 0}#idleList summary{font-weight:700}#idleList small{display:block}
+#entry details:not([open]){color:var(--muted)}#entry #rackHint:empty{display:none}
+#entry #extras label[hidden]{display:none!important}
 </style>
 </head>
 <body class="gated">
-<svg class="symbols" aria-hidden="true" width="0" height="0"><defs><path id="i-plus" d="M12 5v14M5 12h14"/>
+<svg class="symbols" aria-hidden="true" width="0" height="0"><defs><path id="i-dots" d="M4 12h.5M12 12h.5M20 12h.5"/><path id="i-out" d="M12 4H4v16h8M9 12h12m-5-5 5 5-5 5"/><path id="i-plus" d="M12 5v14M5 12h14"/>
 <path id="i-help" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2c-1 .8-2 1-2 3M12 17v.2"/>
 <path id="i-search" d="M20.5 20.5 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/>
 <path id="i-box" d="M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/>
@@ -538,7 +647,7 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
       <div id="gateOperator"><label class="operator" for="operator"><span>担当者名</span><select id="operator" disabled><option value="">担当者を選択</option></select></label></div>
 <label id="pinField" hidden>個人PINコード<input type="password" id="loginPin" autocomplete="off" inputmode="numeric" maxlength="4"><small id="pinError" role="alert"></small></label>
       <button id="startWork" disabled>作業を開始する <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg></button>
-      <button type="button" id="demoLogin">デモ倉庫で試す</button>
+      <button id="trial" type="button" class="edit">登録不要の体験版を開く</button><small class="scope">架空の在庫で操作できます。変更はこの画面だけに残ります。</small><button type="button" id="demoLogin">共有デモ倉庫に接続</button>
     </section>
   </div>
   <footer class="gate-footer">
@@ -580,14 +689,15 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <button id="radarExit" class="edit">マスター管理を終了</button><div id="radarList"></div></section></div><main inert><section hidden id="pickingPage"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cart"/></svg> ピッキング作業表</h2><div id="pickMap"></div>
 <div id="cart"><p id="cartBar"></p><div class="sheetHead" id="sheetHead"><span>順</span><span>棚・段 ／ 商品名</span><span>数量</span><span>完了</span></div><div id="cartList"></div></div><button id="finishAll">一括出庫を完了</button></section>
 <!-- 検索画面には見取り図と一致した在庫を一緒に表示します。 -->
-<section id="searchPage"><label class="quickSearch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><use href="#i-search"/></svg><input type="search" id="query" aria-label="在庫を検索" placeholder="商品名・よみがなで検索"></label>
-<div id="searchMap"><div id="sharedMap"><h3>棚の見取り図</h3><div id="mapTools" hidden>
+<section id="searchPage"><h2>検索・出庫</h2><label class="quickSearch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><use href="#i-search"/></svg><input type="search" id="query" aria-label="在庫を検索" placeholder="商品名・よみがなで検索"></label>
+<div id="searchMap"><div id="sharedMap"><div class="mapHead"><h3>棚の見取り図</h3><button id="foldMap" class="edit">閉じる</button></div>
+<div id="mapBody"><div class="actions" id="walking" hidden><label class="consent"><input type="checkbox" id="lines">経路を表示</label><button id="restartWalk" class="edit">入口から再計算</button></div><div id="mapTools" hidden>
 <label>表示エリア切り替え<select id="area"><option value="1,0,0">全体</option></select></label>
 
 <div id="pinTools" hidden><strong id="moving"></strong><p>置きたい位置をタップしてください。</p><button id="ocr">この棚の文字を画像から探す</button>
-<button id="commitPins">位置を保存</button><button id="cancelPins" class="edit">取り消す</button></div></div><div class="floorScroll"><div id="map"></div></div><p class="scope" id="routeInfo" hidden></p><div id="unplaced" class="actions"></div>
+<button id="commitPins">位置を保存</button><button id="cancelPins" class="edit">取り消す</button></div></div><div class="floorScroll"><div id="map"></div></div><p class="scope" id="routeInfo" hidden></p><div id="unplaced" class="actions"></div></div>
 </div></div><small id="legend"><span class="key-stock">在庫あり</span><span class="key-empty">空き棚</span><span class="key-low">要発注</span></small><div class="filters"><button id="shortage" aria-pressed="false"></button><button id="all" aria-pressed="false">全在庫を表示</button></div>
-<div class="actions"><h3 id="count">検索結果</h3><button id="moveShelf" hidden></button></div><label id="sortLabel" hidden>並び替え<select id="sortRows"><option value="easy">取り出しやすい順</option><option value="name">50音順</option><option value="shelf">棚番号順</option><option value="desc">数量多い順</option><option value="asc">数量少ない順</option></select></label><small id="rowHint" class="scope" hidden></small><div id="results"></div>
+<button class="edit" id="differences" hidden></button><div id="found"><div class="foundTop"><div class="actions"><h3 id="count">検索結果</h3><button id="moveShelf" hidden></button></div><label id="sortLabel" hidden>並び替え<select id="sortRows"><option value="easy">取り出しやすい順</option><option value="name">50音順</option><option value="shelf">棚番号順</option><option value="desc">数量多い順</option><option value="asc">数量少ない順</option></select></label></div><small id="rowHint" class="scope" hidden></small><div id="results"></div></div>
 <button id="export">在庫データをCSVで保存</button></section>
 <!-- required と min で、空欄や0以下の数量の送信を防ぎます。 -->
 <section id="addPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg></span>在庫登録</h2><form id="entry">
@@ -595,11 +705,12 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <label><span>よみがな</span><input id="newReading" maxlength="160"></label><label><span>棚番号</span><select id="location"></select></label>
 <label><span>段数</span><select id="level" required><option value="">選択</option></select></label>
 <label><span>数量</span><input id="quantity" max="999999999" type="number" inputmode="numeric" min="1" step="1" required value="1"></label>
-<label><span>発注点</span><input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric"></label><label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 目印メモ</span><textarea id="newGuide" rows="1" maxlength="500"></textarea></label>
+<small id="rackHint" class="scope"></small><details id="extras"><summary>詳細設定・保管条件</summary><label><span>発注点</span><input id="minimum" type="number" min="0" max="999999999" step="1" inputmode="numeric"></label><label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 目印メモ</span><textarea id="newGuide" rows="1" maxlength="500"></textarea></label>
 <label><span>保管状態</span><select id="newAccess"></select></label>
-<label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 注意メモ</span><textarea id="newWarning" rows="1" maxlength="500"></textarea></label><button>在庫を保存</button></form></section>
+<label><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 注意メモ</span><textarea id="newWarning" rows="1" maxlength="500"></textarea></label><div id="newTags"></div></details><button>在庫を保存</button></form></section>
 <section id="settingsPage" hidden><h2><span class="section-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg></span>倉庫の設定</h2><form id="settings">
-<label class="consent"><input id="allowNegative" type="checkbox">マイナス在庫を許可</label>
+<h3>滞留在庫の集計条件</h3><div class="pair"><label>新規入庫の期間（日）<input id="freshDays" type="number" min="0" max="365" required></label><label>長期滞留の基準（日）<input id="idleDays" type="number" min="1" max="3650" required></label></div>
+<h3>保管条件の選択肢</h3><p class="scope">1行に1項目。削除しても商品の登録済み条件は残ります。</p><details><summary>分類ごとの選択肢を編集</summary><div id="tagFields"></div></details><label class="consent"><input id="allowNegative" type="checkbox">マイナス在庫を許可</label>
 <p class="scope">全端末を最新版に更新してから有効にしてください。出庫後に0個を下回る場合は確認を表示します。負数の在庫を解消してからオフにできます。</p>
 <div id="baseEditor"><h3>グリッド図面</h3>
 <details><summary>Excel/CSV配置図のインポート</summary>
@@ -607,8 +718,14 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <label>配置図CSV<input id="floorFile" type="file" accept=".csv,text/csv"></label>
 <div id="gridCsvActions"><button type="button" class="edit" id="floorSample">サンプルCSVを保存</button><button type="button" id="floorLoad">配置図を取り込む</button></div><p id="floorMsg" role="status"></p></details>
 <label class="consent"><input type="checkbox" id="gridOn">通路と棚を自分で配置する</label>
-<div id="gridPanel" hidden><p class="scope">種類を選び、マスをタップします。棚は1つずつ配置し、隣に通路を確保してください。設定を保存すると反映されます。</p>
-<div class="pair"><label>種類<select id="brush"><option value="_">未配置</option><option value="." selected>通路</option><option value="s">棚エリア</option><option value="#">障害物（壁）</option><option value="@">出入口</option></select></label>
+<div id="gridPanel" hidden><p class="scope">種類を選び、マスをタップします。棚の隣に通路を確保し、入口と必要に応じて終了地点を配置してください。設定を保存すると反映されます。</p>
+<div class="pair"><label>横マス<input id="gw" type="number" min="2" max="24"></label><label>縦マス<input id="gh" type="number" min="2" max="40"></label></div>
+<div class="actions"><button class="edit" type="button" id="resize">サイズ変更</button><button class="edit" type="button" id="autoRows">平行棚のひな形</button><button class="edit" type="button" id="autoEdge">外周棚のひな形</button></div>
+<label>編集方法<select id="paintMode"><option value="tap">タップ・スクロール</option><option value="draw">指でなぞる</option><option value="rect">長方形（対角の2点をタップ）</option><option value="copy">棚を複製（元の棚、次にコピー先をタップ）</option></select></label>
+<p class="scope">複製先には「棚番号」で選んだ別の棚を使います。連番の棚は棚・段管理でまとめて作れます。取り出し方向も棚ごとに設定できます。</p>
+<label>1マスの距離（m）<input id="meters" type="number" min="0.1" max="100" step="0.1"></label>
+<div class="actions"><button id="undoGrid" type="button" class="edit">配置を戻す</button><button id="zoomLess" type="button" class="edit">縮小</button><button id="zoomMore" type="button" class="edit">拡大</button></div>
+<div class="pair"><label>種類<select id="brush"><option value="!">終了地点（出荷場）</option><option value="_">消しゴム・未配置</option><option value="." selected>通路</option><option value="s">棚エリア</option><option value="#">障害物（壁）</option><option value="@">出入口</option></select></label>
 <label>棚番号<select id="brushShelf"></select></label></div>
 <div class="actions"><button type="button" id="moreRows" class="edit">行を追加</button><button type="button" id="lessRows" class="edit">末尾行を削除</button></div>
 <div class="floorScroll"><div id="gridDraft"></div></div><p id="gridHint" class="scope"></p></div></div>
@@ -632,7 +749,7 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <button id="saveSettings" form="settings">設定を保存</button></section>
 <section id="rackPage" hidden><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-rack"/></svg> 棚・段管理</h2>
 <button type="button" id="unlockRack" class="edit"></button>
-<form id="rackForm"><h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
+<details><summary>連番で棚をまとめて追加</summary><div class="pair"><label>接頭辞<input id="prefix" value="C-" maxlength="64"></label><label>開始番号<input id="firstNum" value="1" inputmode="numeric"></label></div><label>追加数<input type="number" id="howMany" value="10" min="1" max="100"></label><button id="batchShelves" type="button">下書きに追加</button></details><form id="rackForm"><h3>棚のリスト</h3><div id="shelves"></div><button type="button" id="newShelf">棚を追加</button>
 <h3>段数のリスト</h3><div id="levels"></div><button type="button" id="newLevel">段を追加</button>
 <button>棚・段を保存</button></form></section>
 <section id="notebookPage" hidden><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-message"/></svg> 連絡ノート</h2>
@@ -658,11 +775,11 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <div><span>総在庫数</span><strong id="itemTotal"></strong><small id="itemKinds"></small></div>
 <div><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 要発注（不足）</span><strong id="lowTotal"></strong><small>発注点以下の在庫行</small></div>
 <div><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-box"/></svg> 長期滞留候補</span><strong id="idleTotal"></strong><small>30日以上経過・日付不明を除く</small></div></div>
-<div id="meters"></div><p class="scope" id="analysisScope"></p>
+<div id="metricBars"></div><p class="scope" id="analysisScope"></p>
 <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-trend"/></svg> 出庫頻度ランキング TOP5</h3><ol id="ranking"></ol>
 <p class="scope">出庫頻度の高い商品を入口近くの棚へ移動すると、ピッキングの移動時間を短縮できます。</p>
 <div class="report-head"><h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 滞留在庫の現金化・処分</h3><button id="cashAll"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg> 現金化データ作成（一括）</button></div>
-<p class="scope">未出庫は取得履歴内での判定です。入庫日が不明な商品と入庫後30日未満の商品は長期滞留件数に含めません。</p><div id="idleList"></div>
+<p class="scope">入出庫はこの版で記録を開始します。旧データは根拠が揃うまで判定保留です。査定を希望する行を選択し、数量を確認してください。依頼だけでは在庫は確保されません。</p><div id="idleList"></div>
 <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-team"/></svg> スタッフ別・作業実績</h3><table class="staff-report"><thead><tr><th>担当者</th><th>総操作</th><th>入出庫</th><th>元に戻す</th></tr></thead><tbody id="staffReport"></tbody></table></section>
 
 <p id="notice" role="status"></p></main><dialog id="ideaDialog" aria-labelledby="ideaHeading">
@@ -671,10 +788,13 @@ body.support #historyPage>#history,body.support #historyPage>p{display:none!impo
 <label>気づいたこと・改善したいこと<textarea id="ideaBody" required rows="4" maxlength="4000"></textarea></label>
 <p class="scope">報告は運営のサポート画面とこの倉庫の報告履歴に保存されます。</p><div class="actions"><button id="saveIdea"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-mail"/></svg> 運営に報告する</button><button type="button" id="legacyMail" class="edit">メールを開く</button><button type="button" id="copyIdea" class="edit">文面をコピー</button></div></form>
 <p class="scope" id="ideaStatus" role="status"></p><details id="previousReports"><summary>報告履歴</summary><div id="reportArchive"></div></details></dialog>
-<dialog class="panel" id="guideDialog" aria-label="使い方ガイド"><h2>ピッキングの流れ</h2><ol class="steps"><li>商品を検索し、必要な個数分「ピッキングリストに追加」を押します。</li><li>ピッキングリストの地図で棚の番号を確認し、棚順に商品と数量を照合してチェックします。</li><li>全件のチェック後に「一括出庫を完了」を押します。確認後、在庫と作業表が同時に更新されます。</li></ol><form method="dialog"><button>閉じる</button></form></dialog>
+<dialog id="menu" class="panel"><div class="report-head"><h2>メニュー</h2><form method="dialog"><button class="edit">閉じる</button></form></div><div id="menuList"></div><div id="tools"></div></dialog>
+<dialog id="confirmEntry" class="panel"><h2>登録内容の確認</h2><div id="entryPreview"></div><div class="actions"><button id="revise" class="edit">修正する</button><button id="approve">登録を確定</button></div></dialog>
+<dialog class="panel" id="balanceDialog"><form id="balanceForm"><h2>在庫差異の確認</h2><p id="balanceText"></p><label>差異の理由<input required maxlength="150" id="balanceReason"></label><div class="actions"><button type="button" class="edit" id="balanceCancel">取り消す</button><button>確認して出庫</button></div></form></dialog>
+<div id="dock"><button id="dockSearch"></button><button id="dockPick"></button><button id="dockNote"></button><button id="dockMenu"></button></div><dialog class="panel" id="guideDialog" aria-label="使い方ガイド"><h2>ピッキングの流れ</h2><ol class="steps"><li>商品を検索し、必要な個数分「ピッキングリストに追加」を押します。</li><li>ピッキングリストの地図で棚の番号を確認し、棚順に商品と数量を照合してチェックします。</li><li>全件のチェック後に「一括出庫を完了」を押します。確認後、在庫と作業表が同時に更新されます。</li></ol><form method="dialog"><button>閉じる</button></form></dialog>
 <dialog class="panel" id="productDialog" aria-labelledby="productHeading"><h2 id="productHeading"></h2><div id="productInfo"></div><form method="dialog"><button class="edit">閉じる</button></form></dialog>
 <dialog id="notesDialog" aria-labelledby="notesTitle"><h2 id="notesTitle">保管情報の編集</h2><p id="notesItem"></p>
-<form id="notesForm"><label>よみがな（50音順・任意）<input id="editReading" maxlength="160"></label><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
+<form id="notesForm"><div id="editTags"></div><label>よみがな（50音順・任意）<input id="editReading" maxlength="160"></label><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> 場所の目印・見た目メモ（任意）<textarea id="editGuide" rows="2" maxlength="500"></textarea></label>
 <label>保管状態<select id="editAccess"></select></label>
 <label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-warning"/></svg> 取り違え注意メモ（任意）<textarea id="editWarning" rows="2" maxlength="500"></textarea></label><div class="pair"><button type="button" class="edit" id="notesCancel">キャンセル</button><button>変更を保存</button></div></form></dialog>
 <dialog id="cashDialog" aria-labelledby="cashTitle"><div class="report-head"><h2 id="cashTitle">滞留在庫の販売代行・査定依頼</h2><button class="edit" id="cashClose">閉じる</button></div>
@@ -949,7 +1069,7 @@ el("operator").addEventListener("change",updateGate);
 function logout() {
   if (saving) return;
   if (!leavePlacement()) return;
-  supportUI(false);supportRoom=null;
+  trial=null;supportUI(false);supportRoom=null;
   session=null;attempt=null;cashProducts=[];el("cashRequest").reset();el("listingDraft").value="";el("receiptId").textContent="";
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   el("pinField").hidden=true;
@@ -995,16 +1115,49 @@ el("secret").oninput=()=>{
   el("gateMessage").textContent="倉庫IDを確認して接続してください。";
   updateGate();
 };
+// 「体験版」はブラウザのメモリ専用です。実在の倉庫やマスターにデータを送信しません。
+let trial=null,walkFrom=null,walkKey="",entryAction=null,localIssue=null;
+function sampleWarehouse(){
+  const iso=days=>new Date(Date.now()-days*86400000).toISOString();
+  const shelves=Array.from({length:8},(_,i)=>({id:"s"+i,name:"AB"[i>>2]+"-"+(1+i%4)}));
+  const levels=["上段","中段","下段"].map((name,i)=>({name,id:"l"+i}));
+  const rows=["六角ボルト M6","結束バンド 200mm","作業手袋 M","保護シート","養生テープ","梱包用テープ","交換フィルター","収納ケース"].map((name,i)=>{
+    const qty=[128,5,24,36,0,18,-2,6][i],days=[90,20,1,95,70,55,24,45][i],out=[2,8,null,42,3,null,1,null][i];
+    return {name,qty,minimum:5,shelf:"s"+i,level:"l"+i%3,access:i===3?"high":"front",createdAt:i===7?null:iso(days),flow:{in:qty+(out?10:0),out:out?10:0,lastIn:iso(days),lastOut:out?iso(out):null,complete:i!==7},guide:i===0?"入口から左手、青い箱":"",warning:i===0?"隣のM5とサイズを照合してください。":"",issue:i===6?{name:"田中",at:iso(1),reason:"先行出荷分の入庫記録を確認中"}:undefined};
+  });
+  const grid=Array(48).fill(".");
+  [1,2,5,6,25,26,29,30].forEach((k,i)=>grid[k]="s:s"+i);
+  grid[40]="@";grid[47]="!";grid[19]=grid[20]="#";
+  return {doc:{shelves,levels,marks:["入口","中央通路","出荷場"],staff:[{name:"田中",role:"admin"},{name:"佐藤",role:"staff"}],rows,grid,allowNegative:true,pickingLists:{"田中":[0,3,5].map(i=>({name:rows[i].name,shelf:rows[i].shelf,level:rows[i].level,ticket:crypto.randomUUID(),count:1}))}},history:[],revision:1,radar_label:"体験倉庫"};
+}
+el("trial").onclick=()=>{
+  if(saving)return;
+  generation++;if(channel)client.removeChannel(channel).catch(()=>{});
+  channel=connectedTopic=state=draft=layout=null;reading=live=false;secret="";
+  session=null;clearRadar();resetKnowledge();view="home";el("query").value="";el("area").selectedIndex=0;
+  undoStates.length=redoStates.length=0;accessMode="warehouse";trial=sampleWarehouse();
+  accept(structuredClone(trial));el("operator").value="田中";updateGate();enterWorkspace();
+  el("connected").textContent="体験版・外部送信なし";status("保存先はメモリのみ");
+};
 function status(message) {
+  if(trial){el("sync").textContent="体験版 ｜ 端末内のみ";return;}
   el("sync").classList.remove("serverError");
   el("sync").textContent = (accessMode==="support" ? "運営サポート" : accessMode==="master" ? "運営管理" : secret === "demo-warehouse" ? "デモ倉庫" : "契約倉庫") + " ｜ " + message;
 }
 // タイムアウトを設け、電波が悪くてもボタンを永久にロックしないようにします。
 async function request(extra = {},radar=false) {
+  if(trial){
+    if(extra.p_doc){
+      trial.doc=structuredClone(extra.p_doc);trial.revision++;
+      trial.history.unshift({moment:new Date().toISOString(),detail:extra.p_detail,actor:extra.p_actor});
+    }
+    return structuredClone(trial);
+  }
   return rpc(radar?"warehouse_master_radar_v1":"warehouse_sync_v2",radar?{p_master_secret:secret}:{p_secret:secret,...extra});
 }
 // RPCごとに必要な引数だけをPOSTし、合言葉をURLや操作履歴に含めません。
 async function rpc(method,args){
+  if(trial)throw Error("体験版では送信できません。");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
@@ -1131,7 +1284,7 @@ function accept(data,ownWrite=false) {
     state.image ??= "";
     state.pins ??= {};
     // 旧倉庫には追加項目がないため、既存のdocを読み込んでから初期値を補います。
-    state.manuals ??= [];
+    state.manuals ??= [];tagsForm("new",selectedTags("new"));
     state.feedbacks ??= [];
     state.routeOrigin ??= {x:0,y:100};
     drawManuals();
@@ -1339,6 +1492,7 @@ function showRadar(rows) {
 }
 el("radarExit").onclick=logout;
 async function refresh() {
+  if(trial)return;
   if (accessMode==="idle" || contractBusy || reading || saving || document.hidden) return;
   const current = generation;
   reading = true;
@@ -1479,11 +1633,32 @@ function requireOperator() {
   el("operator").focus({preventScroll:true});
   return false;
 }
-async function save(next, detail, success, initialRegistration=false, direction="edit") {
+function stable({qty,flow,issue,itemId,...rest}){return rest;}
+async function save(next, detail, success, initialRegistration=false, direction="edit",reason="") {
   if (accessMode!=="warehouse" || saving || main.inert) return;
   if(!requireOperator())return;
   if(!next.staff?.length || !Array.isArray(next.rows))return notice("名簿や在庫の形式が不正なため保存を中止しました。");
   if(next.rows.some(r=>!Number.isSafeInteger(r.qty)||Math.abs(r.qty)>999999999||r.qty<0&&next.allowNegative!==true))return notice("数量の上限またはマイナス在庫の設定を確認してください。");
+  // 差異を発生させる操作は一括出庫でも一度だけ理由を求め、取消時は全件を破棄します。
+  if(direction==="edit"){
+    const prev=new Map(state.rows.map(r=>[JSON.stringify([r.name,r.shelf,r.level]),r.qty]));
+    const losses=next.rows.filter(r=>r.qty<0&&r.qty<(prev.get(JSON.stringify([r.name,r.shelf,r.level]))??0));
+    if(losses.length&&!reason){
+      const gen=generation,rev=revision;
+      el("balanceText").textContent=losses.map(r=>place(r)+" "+r.name+"："+r.qty+"個").join(" ／ ");
+      el("balanceReason").value="";
+      el("balanceCancel").onclick=()=>el("balanceDialog").close();
+      el("balanceForm").onsubmit=e=>{
+        e.preventDefault();const why=el("balanceReason").value.trim();if(!why)return;
+        el("balanceDialog").close();
+        if(gen!==generation||rev!==revision)return notice("在庫が更新されました。再確認してください。");
+        save(next,detail,success,false,direction,why);
+      };
+      el("balanceDialog").showModal();return;
+    }
+    for(const r of losses)r.issue={reason,name:session.name,at:new Date().toISOString()};
+    if(losses.length)detail+="\n在庫差異："+reason;
+  }
   const actor=session.name;
   // タブ非表示に加え、共有データの保存時にも変更した項目を検査します。
   if(!admin()){
@@ -1491,7 +1666,7 @@ async function save(next, detail, success, initialRegistration=false, direction=
     const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     for(const user of Object.keys({...state.pickingLists,...next.pickingLists}))if(user!==actor&&!equal(ownList(next,user),ownList(state,user)))return notice("他の担当者の作業表は変更できません。");
     if(Object.keys({...state,...next}).some(k=>!keys.includes(k)&&!equal(next[k],state[k])))return notice("管理者のみ変更できます。");
-    if(!writer() && direction==="edit" && (next.rows.length!==state.rows.length || next.rows.some((r,i)=>r.qty>state.rows[i].qty || !equal({...r,qty:state.rows[i].qty},state.rows[i]))))return notice("在庫の訂正には管理者権限が必要です。");
+    if(!writer() && direction==="edit" && (next.rows.length!==state.rows.length || next.rows.some((r,i)=>r.qty>state.rows[i].qty || !equal(stable(r),stable(state.rows[i])))))return notice("在庫の訂正には管理者権限が必要です。");
   }
 
 
@@ -1544,6 +1719,32 @@ for (const direction of ["undo","redo"]) {
     },false,direction);
   };
 }
+// スマホではよく使う3つだけを常時表示し、残りは権限に合わせてメニューにまとめます。
+const dockIds=["search","picking","notebook"];
+el("logout").setAttribute("aria-label","倉庫切替・ログアウト");
+for(const [id,icon,text] of [["Search","search","検索"],["Pick","cart","作業表"],["Note","message","連絡"],["Menu","dots","その他"]]){
+  const b=withIcon(el("dock"+id),icon,text);
+  b.onclick=()=>{
+    if(id!=="Menu"){tab(dockIds[["Search","Pick","Note"].indexOf(id)]);window.scrollTo(0,0);return;}
+    const menu=el("menuList");menu.replaceChildren();
+    for(const source of document.querySelectorAll("nav button:not([hidden])")){
+      const key=source.id.slice(0,-3);if(dockIds.includes(key))continue;
+      const button=node("button",source.textContent.trim(),"edit");button.prepend(source.querySelector("svg").cloneNode(true));
+      button.onclick=()=>{el("menu").close();tab(key);window.scrollTo(0,0);};menu.append(button);
+    }
+    el("tools").replaceChildren();
+    for(const key of ["undo","redo"]){
+      const btn=withIcon(node("button","","edit"),key,key==="undo"?"元に戻す":"やり直す");
+      btn.disabled=el(key).disabled;btn.onclick=()=>{el("menu").close();el(key).click();};el("tools").append(btn);
+    }
+    el("menu").showModal();
+  };
+}
+el("foldMap").onclick=()=>{
+  el("mapBody").hidden=!el("mapBody").hidden;
+  el("foldMap").textContent=el("mapBody").hidden?"開く":"閉じる";
+  if(!el("mapBody").hidden)requestAnimationFrame(drawRoute);
+};
 function tab(name) {
   if(!allowed(name))return;
   if (name!=="search" && !leavePlacement()) return;
@@ -1551,6 +1752,8 @@ function tab(name) {
     el(id+"Page").hidden = id !== name;
     el(id+"Tab").setAttribute("aria-pressed",String(id === name));
   }
+  for(const [i,b] of [...el("dock").children].entries())b.setAttribute("aria-pressed",String(i===(dockIds.includes(name)?dockIds.indexOf(name):3)));
+  if(name==="picking"&&el("mapBody").hidden)el("foldMap").click();
   notice("");
   deleteEnabled=false;
   if (name==="rack" && state) {
@@ -1583,10 +1786,10 @@ function node(tag,text,style) {
 const normalize = value => value.normalize("NFKC").toLowerCase().trim();
 function render() {
   choices("location","shelves");
-  choices("level","levels");
+  choices("level","levels");updateShelf();
   const query = el("pickingPage").hidden && view==="search" ? normalize(el("query").value) : "";
   // 同じ商品でも保管位置ごとに発注点を持ちます。旧データの未設定値には1を使います。
-  const low = row => row.qty <= (row.minimum ?? 1);
+  const low = row => row.qty>=0 && row.qty <= (row.minimum ?? 1);
   const shortages = state.rows.filter(low);
   if (view==="shelf" && !state.shelves.some(shelf => shelf.id===shelfId)) view="home";
   withIcon(el("shortage"),"warning","要発注（不足）"+shortages.length+"件");
@@ -1594,7 +1797,11 @@ function render() {
   el("all").setAttribute("aria-pressed",String(view==="all"));
   drawCart();
   const matching = state.rows.filter(row => normalize(row.name).includes(query) || normalize(row.reading||"").includes(query));
+  const missing=state.rows.filter(r=>r.qty<0);
+  el("differences").hidden=!missing.length&&view!=="loss";
+  withIcon(el("differences"),"warning","在庫差異・要確認 "+missing.length+"件");
   let rows = [];
+  if(view==="loss")rows=missing;
   if (view==="search") rows=matching;
   if (view==="all") rows=state.rows;
   if (view==="low") rows=shortages;
@@ -1674,10 +1881,12 @@ function render() {
   drawRoute();
   const results=el("results");
   results.replaceChildren();
+  results.classList.toggle("focus",rows.length===1);
+  el("found").hidden=view==="home";
   for (const id of ["results","count","export","sortLabel","rowHint"]) el(id).hidden=view==="home";
   if(!admin()||accessMode==="support")el("export").hidden=true;
   if (view==="home") return;
-  const title=view==="shelf" ? labelOf("shelves",shelfId)+" ／ "+rackType(shelfId) : {all:"全在庫",low:"不足在庫",search:"検索結果"}[view];
+  const title=view==="shelf" ? labelOf("shelves",shelfId)+" ／ "+rackType(shelfId) : {all:"全在庫",low:"不足在庫",loss:"在庫差異",search:"検索結果"}[view];
   el("count").textContent=title+" · "+rows.length+"件";
   if (!rows.length) results.textContent="該当する在庫はありません。";
   // 表示専用のコピーで並べ替え、在庫データ本体の並びは維持します。欠品は末尾です。
@@ -1696,6 +1905,7 @@ function render() {
     tags.append(node("span",place(row)),node("small",{front:"手前",step:"踏み台",high:"高所",back:"奥",special:"特殊保管",hold:"要検品"}[access],"access "+access));
     if(low(row)){item.classList.add("short");item.setAttribute("aria-label","要発注　"+row.name);}
     if(row.warning||row.guide)tags.append(withIcon(node("small",""),row.warning?"warning":"pin",""));
+    if(rows.length===1)withIcon(tags.firstChild,"pin",labelOf("shelves",row.shelf)+" "+levelName(row));
     summary.append(node("strong",row.name),tags);
     summary.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();summary.click();}};
     summary.onclick=()=>{
@@ -1703,6 +1913,9 @@ function render() {
       const box=el("productInfo");box.replaceChildren(node("p",place(row)+" ／ "+rackType(row.shelf)+" ／ "+row.qty+"個"));
       const firstDate=row.createdAt?new Date(row.createdAt):null;
       box.append(node("p",firstDate&&Number.isFinite(firstDate.getTime())?"入庫日 "+firstDate.toLocaleDateString("ja-JP"):"入庫日不明（過去データ）","scope"));
+      const f=row.flow;
+      const fmt=t=>t?new Date(t).toLocaleDateString("ja-JP"):"記録なし";
+      box.append(node("p","最終入庫 "+fmt(f?.lastIn)+" ／ 最終出庫 "+fmt(f?.lastOut),"scope"),node("p",f?(f.complete?"累計":"記録開始後")+" 入庫 "+f.in+"個 ／ 出庫 "+f.out+"個":"導入前の入出庫は不明です。","scope"));
       showHandling(box,row);
       if(admin() && accessMode==="warehouse"){
         for(const [label,mode] of [["保管情報を編集","info"],["数量指定して追加","add"],["数量を訂正","adjust"],["発注点を変更","minimum"],["完全削除","delete"]]){
@@ -1720,7 +1933,18 @@ function render() {
     pick.disabled=ship.disabled=row.qty<=0 && !state.allowNegative;
     pick.onclick=()=>addPick(row);ship.onclick=()=>adjust(row,"bulk");
     actions.append(pick,ship);
+    withIcon(ship,"out","出庫");
     item.append(summary,qty,actions);
+    if(row.qty<0){
+      item.classList.add("loss");
+      const d=row.issue,info=node("div",d?"在庫差異 ／ "+d.name+" · "+new Date(d.at).toLocaleString("ja-JP")+"　"+d.reason:"在庫差異 ／ 理由未記録","issue");
+      if(admin() && accessMode==="warehouse"){
+        const fix=node("button","実数を確認・訂正","edit");fix.onclick=()=>adjust(row,"adjust");info.append(fix);
+      }
+      item.append(info);
+    }
+    if(rows.length===1 && (row.warning||row.guide))item.append(node("div",[row.guide,row.warning].filter(Boolean).join(" ／ "),"issue"));
+
 
 
 
@@ -1765,7 +1989,8 @@ function render() {
   }
 }
 el("sortRows").onchange=render;
-function place(row) { return labelOf("shelves",row.shelf)+"（"+labelOf("levels",row.level)+"）"; }
+function levelName(row){return rackType(row.shelf)==="平置きエリア"?"平置き":labelOf("levels",row.level);}
+function place(row){return labelOf("shelves",row.shelf)+"（"+levelName(row)+"）";}
 function switchView(mode,id="") {
   if (!leavePlacement()) return;
   view=mode;
@@ -1774,6 +1999,7 @@ function switchView(mode,id="") {
   render();
   if (mode==="shelf") el("count").scrollIntoView({block:"nearest"});
 }
+el("differences").onclick=()=>switchView(view==="loss"?"home":"loss");
 el("shortage").onclick=() => switchView(view==="low"?"home":"low");
 el("all").onclick=() => switchView(view==="all"?"home":"all");
 el("query").oninput=() => {
@@ -1785,6 +2011,30 @@ el("query").oninput=() => {
 const same = (a,b) => a.name===b.name && a.shelf===b.shelf && a.level===b.level;
 // 保管情報は商品名・棚・段の組み合わせごとに保持します。旧データは表示時だけ既定値で補います。
 const accessLabels={front:"手前・即出庫OK",step:"2段目・踏み台必要",high:"高所・脚立必要",back:"奥に格納・手前移動必要",special:"温度管理・特殊保管",hold:"要検品・保留"};
+// 取り出し条件・保管環境は同時に当てはまるので、分類ごとに複数選べます。
+const tagDefaults={"取り出し位置":["手前","中央","奥"],"必要な作業":["踏み台","脚立","フォークリフト","複数人"],"保管環境":["常温","冷蔵","冷凍","特殊保管"],"商品状態":["通常","検品待ち","保留","破損"],"注意事項":["割れ物","重量物","水濡れ注意"]};
+const shelfHints={"パレット・重量ラック":"フォークリフトの要否を確認","平置きエリア":"平置き・段の指定不要","移動ワゴン":"移動式・現在位置を確認","特殊保管庫":"保管条件を確認","冷蔵庫":"冷蔵・温度管理","冷凍庫":"冷凍・温度管理","施錠保管庫":"施錠・鍵を確認"};
+function updateShelf(){
+  const type=rackType(el("location").value),flat=type==="平置きエリア";
+  el("level").closest("label").hidden=flat;el("level").disabled=flat;
+  if(flat)el("level").selectedIndex=0;
+  el("rackHint").textContent=shelfHints[type]||"";el("rackHint").hidden=!shelfHints[type];
+}
+el("location").onchange=updateShelf;
+function tagsForm(prefix,values=[]){
+  const box=el(prefix+"Tags");box.replaceChildren();box.className="tagBox";
+  const options=state.tagOptions||tagDefaults;
+  for(const [title,items] of [...Object.entries(options),["登録済み",values.filter(v=>!Object.values(options).flat().includes(v))]]){
+    if(!items.length)continue;
+    box.append(node("b",title));
+    for(const name of items){
+      const label=node("label",""),input=node("input","");
+      input.type="checkbox";input.value=name;input.checked=values.includes(name);
+      label.append(input,name);box.append(label);
+    }
+  }
+}
+const selectedTags=prefix=>[...el(prefix+"Tags").querySelectorAll(":checked")].map(i=>i.value);
 function accessOf(row) {
   return Object.hasOwn(accessLabels,row.access) ? row.access : "front";
 }
@@ -1797,11 +2047,16 @@ el("newAccess").onchange=()=>{accessTouched=true;};
 el("entry").onreset=()=>{accessTouched=false;};
 function showHandling(parent,row) {
   const access=accessOf(row);
+  const hint=shelfHints[rackType(row.shelf)];
+  if(hint)parent.append(node("div",hint,"guide"));
+  if(row.tags?.length)parent.append(node("p",row.tags.join(" ／ ")));
   parent.append(node("span",accessLabels[access],"access "+access));
   if (row.guide) parent.append(withIcon(node("div","","guide"),"pin",row.guide));
   if (row.warning) parent.append(withIcon(node("div","","caution"),"warning",row.warning));
 }
 function confirmShipment(row) {
+  const alerts=[shelfHints[rackType(row.shelf)],accessOf(row)!=="front"?accessLabels[accessOf(row)]:"",...(row.tags||[])].filter(Boolean);
+  if(alerts.length&&!confirm(place(row)+" ／ "+row.name+"\n"+alerts.join("・")+"\n取り出し条件を確認しましたか？"))return false;
   return !row.warning?.trim() || confirm("取り違え注意：【"+row.warning+"】を確認しましたか？\n"+place(row)+" ／ "+row.name);
 }
 // モーダルを開いた後に共有在庫の版が変わった場合は、古い情報で上書きしません。
@@ -1809,6 +2064,7 @@ function editHandling(row) {
   if (!requireOperator()) return;
   const originalRevision=revision, originalWarehouse=generation;
   el("notesItem").textContent=place(row)+" ／ "+row.name;
+  tagsForm("edit",row.tags||[]);
   el("editReading").value=row.reading || "";
   el("editGuide").value=row.guide || "";
   el("editAccess").value=accessOf(row);
@@ -1823,7 +2079,7 @@ function editHandling(row) {
     const target=next.rows.find(item=>same(item,row));
     target.reading=el("editReading").value.trim();
     target.guide=el("editGuide").value.trim();
-    target.access=el("editAccess").value;
+    target.access=el("editAccess").value;target.tags=selectedTags("edit");
     target.warning=el("editWarning").value.trim();
     el("notesDialog").close();
     await save(next,place(row)+"の"+row.name+"の保管情報を変更（"+accessLabels[target.access]+"）",()=>notice("保管情報を保存しました。"));
@@ -1831,6 +2087,20 @@ function editHandling(row) {
   el("notesDialog").showModal();
 }
 el("notesCancel").onclick=()=>el("notesDialog").close();
+// 履歴300件を超えても消えない数量と日時。Undo/Redoは在庫と一緒に集計値も復元します。
+// 導入前の数字は不明です。実際に記録を始めた時点以降の累計だけを加算します。
+function moved(row,delta,first=false){
+  const at=new Date().toISOString();
+  row.itemId??=crypto.randomUUID();
+  row.flow??={in:0,out:0,complete:first};
+  const f=row.flow;
+  if(delta>0){f.in+=delta;f.lastIn=at;}
+  if(delta<0){f.out-=delta;f.lastOut=at;}
+  f.lastId=crypto.randomUUID();
+  if(row.qty>=0)delete row.issue;
+}
+el("revise").onclick=()=>el("confirmEntry").close();
+el("approve").onclick=()=>{el("confirmEntry").close();entryAction?.();entryAction=null;};
 el("entry").onsubmit = event => {
   event.preventDefault();
   if(!writer() || !requireOperator())return;
@@ -1839,7 +2109,14 @@ el("entry").onsubmit = event => {
   const next = structuredClone(state);
   const existing = next.rows.find(item => same(item,row));
   if((existing?.qty||0)+row.qty>999999999)return notice("数量が上限を超えます。");
-  if(!confirm("次の内容で在庫を保存しますか？\n商品名："+row.name+"\n棚："+labelOf("shelves",row.shelf)+"\n段："+labelOf("levels",row.level)+"\n入庫数量："+row.qty+"個\n保存後の現在庫："+((existing?.qty||0)+row.qty)+"個"))return;
+  const rev=revision,gen=generation,box=el("entryPreview");
+  box.replaceChildren();
+  for(const [key,value] of [["商品名",row.name],["棚・段",place(row)],["入庫数量",row.qty+"個"],["現在庫",(existing?.qty||0)+" → "+((existing?.qty||0)+row.qty)+"個"]]){
+    const line=node("div","");line.append(node("span",key),node("strong",value));box.append(line);
+  }
+  el("confirmEntry").showModal();
+  entryAction=()=>{
+  if(rev!==revision||gen!==generation||saving)return notice("共有在庫が更新されました。内容を再確認してください。");
   // 同じ場所への追加入庫では初回の登録日時を変更しません。
   if(existing)existing.qty+=row.qty;
   else next.rows.push({...row,createdAt:new Date().toISOString()});
@@ -1849,16 +2126,19 @@ el("entry").onsubmit = event => {
   target.guide=el("newGuide").value.trim() || target.guide || "";
   target.warning=el("newWarning").value.trim() || target.warning || "";
   target.access=existing && !accessTouched ? accessOf(existing) : el("newAccess").value;
+  target.tags=[...new Set([...(target.tags||[]),...selectedTags("new")])];
+  moved(target,row.qty,!existing);
   const oldMinimum = target.minimum ?? 1;
   target.minimum = el("minimum").value === "" ? oldMinimum : Number(el("minimum").value);
   let detail = place(row)+"の"+row.name+"を"+row.qty+"個入庫（"+before+" → "+target.qty+"個）";
   if (!existing || oldMinimum!==target.minimum) detail += " ／ 発注点 "+(existing?oldMinimum+" → ":"")+target.minimum;
-  save(next,detail,() => {el("entry").reset(); notice("在庫を登録しました。");});
+  save(next,detail,() => {el("entry").reset();el("extras").open=false;updateShelf();notice("在庫を登録しました。");});
+  };
 };
 function confirmBalance(row,after){
   if(after>=0||after>=row.qty)return true;
   if(!state.allowNegative||after< -999999999){notice("在庫不足または数量の上限です。");return false;}
-  return confirm("マイナス在庫になります。\n"+place(row)+"　"+row.name+"\n現在庫 "+row.qty+"個 → "+after+"個\n出庫を確定しますか？");
+  return true; // 一括保存前に差異の確認ダイアログを表示します。
 }
 function adjust(row,mode) {
   if (!requireOperator()) return;
@@ -1888,18 +2168,20 @@ function adjust(row,mode) {
   }
   if (mode === "adjust") {
     // マイナス入力はまとめ出庫、0以上なら棚卸し後の実数への変更です。
-    const input = prompt(row.name+"（現在 "+row.qty+"個）\n変更後の数量、または出庫数をマイナスで入力してください。例：-3",String(row.qty));
+    const input=prompt(row.name+" ／ 棚卸し後の実数を入力してください。",String(row.qty));
     if (input === null) return;
     if (!/^-?\d+$/.test(input.trim())) return notice("整数を入力してください。");
     const value = Number(input);
-    qty = value < 0 ? row.qty+value : value;
+    qty=value;
   }
   if (!Number.isSafeInteger(qty) || Math.abs(qty)>999999999) return notice("在庫数と入力数量を確認してください。");
   if (qty===row.qty) return;
-  if (qty<row.qty && (!confirmShipment(row)||!confirmBalance(row,qty))) return;
+  if (qty<row.qty && ((mode!=="adjust"&&!confirmShipment(row))||!confirmBalance(row,qty))) return;
   next.rows[index].qty = qty;
   const difference = qty-row.qty;
-  const action = difference>0 ? "入庫" : "出庫";
+  if(mode!=="adjust")moved(next.rows[index],difference);
+  else if(qty>=0)delete next.rows[index].issue;
+  const action = mode==="adjust"?"棚卸訂正":difference>0 ? "入庫" : "出庫";
   save(next,title+"を"+Math.abs(difference)+"個"+action+"（"+row.qty+" → "+qty+"個）",() => notice("数量を更新しました。"));
 }
 // 設定は保存ボタンを押すまで下書きに置きます。別端末による設定変更を検知するため、
@@ -1968,7 +2250,7 @@ el("upload").onchange=async () => {
   }
 };
 function configuration() {
-  return {allowNegative:state.allowNegative===true,gridWidth:state.gridWidth||8,grid:state.grid??null,waypoints:state.waypoints,routeOrigin:state.routeOrigin,allowAppraisal:state.allowAppraisal,shelves:state.shelves,levels:state.levels,marks:state.marks,image:state.image,pins:state.pins};
+  return {tagOptions:state.tagOptions||tagDefaults,freshDays:state.freshDays??7,idleDays:state.idleDays||30,meters:state.meters||1,allowNegative:state.allowNegative===true,gridWidth:state.gridWidth||8,grid:state.grid??null,waypoints:state.waypoints,routeOrigin:state.routeOrigin,allowAppraisal:state.allowAppraisal,shelves:state.shelves,levels:state.levels,marks:state.marks,image:state.image,pins:state.pins};
 }
 function editSettings() {
   draft = {base:JSON.stringify(configuration()), values:structuredClone(configuration())};
@@ -1979,6 +2261,15 @@ function drawSettings() {
     const input=el("origin"+axis.toUpperCase());
     input.value=draft.values.routeOrigin[axis];
     input.oninput=()=>{draft.values.routeOrigin[axis]=input.valueAsNumber;positionOrigin();drawPathEditor();};
+  }
+  for(const key of ["freshDays","idleDays","meters"]){
+    el(key).value=draft.values[key];el(key).oninput=()=>draft.values[key]=el(key).valueAsNumber;
+  }
+  el("tagFields").replaceChildren();
+  for(const [title,values] of Object.entries(draft.values.tagOptions)){
+    const label=node("label",title),area=node("textarea","");
+    area.rows=3;area.value=values.join("\n");area.oninput=()=>draft.values.tagOptions[title]=[...new Set(area.value.split("\n").map(v=>v.trim()).filter(Boolean))];
+    label.append(area);el("tagFields").append(label);
   }
   el("allowNegative").checked=draft.values.allowNegative;
   el("allowNegative").onchange=()=>{draft.values.allowNegative=el("allowNegative").checked;};
@@ -2006,8 +2297,16 @@ function editRack() {
   deleteEnabled=false;
   drawRack();
 }
-const rackTypes=["標準棚","パレット・重量ラック","平置きエリア","移動ワゴン","特殊保管庫"];
+const rackTypes=["標準棚","パレット・重量ラック","平置きエリア","移動ワゴン","特殊保管庫","冷蔵庫","冷凍庫","施錠保管庫"];
 function rackType(id){return state.shelves.find(s=>s.id===id)?.rackType||rackTypes[0];}
+el("batchShelves").onclick=()=>{
+  if(!admin()||!rackDraft)return;
+  const prefix=el("prefix").value.trim(),count=el("howMany").valueAsNumber,first=el("firstNum").value;
+  if(!Number.isInteger(count)||count<1||count>100||!/^\d{1,6}$/.test(first))return notice("開始番号と追加数（1〜100）を確認してください。");
+  const names=Array.from({length:count},(_,i)=>prefix+String(i+Number(first)).padStart(first.length,"0"));
+  if(names.some(name=>rackDraft.shelves.some(s=>s.name.trim()===name)))return notice("既存の棚と重複しています。");
+  rackDraft.shelves.push(...names.map(name=>({id:crypto.randomUUID(),name,rackType:"標準棚"})));drawRack();notice("棚・段を保存すると確定します。");
+};
 function drawRack() {
   withIcon(el("unlockRack"),"lock",deleteEnabled?"削除をロックする":"削除ロックを解除");
   el("unlockRack").setAttribute("aria-pressed",String(deleteEnabled));
@@ -2039,7 +2338,10 @@ function drawRack() {
         for(const t of rackTypes)type.add(new Option(t,t));
         type.value=item.rackType||rackTypes[0];
         type.onchange=()=>{item.rackType=type.value;};
-        line.append(type);
+        const side=node("select","");side.setAttribute("aria-label","取り出し方向");
+        ["全方向","上側","下側","左側","右側"].forEach((name,i)=>side.add(new Option(name,String(i))));
+        side.value=String(item.side||0);side.onchange=()=>item.side=Number(side.value);
+        line.append(type,side);
       }
       line.append(remove);
       box.append(line);
@@ -2125,6 +2427,8 @@ el("settings").onsubmit = event => {
     const names = list => list.map(item => item.name ?? item).join("、");
     changes.push(title+"："+names(state[group])+" → "+names(values[group]));
   }
+  if(values.freshDays>=values.idleDays)return notice("新規入庫の期間を長期滞留の基準より短くしてください。");
+  for(const k of ["tagOptions","freshDays","idleDays","meters"])if(JSON.stringify(values[k])!==JSON.stringify(configuration()[k]))changes.push(({tagOptions:"保管条件",freshDays:"新規期間",idleDays:"滞留基準",meters:"マス寸法"})[k]+"を変更");
   if(!values.allowNegative&&state.rows.some(x=>x.qty<0))return notice("マイナス在庫を解消してからオフにしてください。");
   if(values.allowNegative!==(state.allowNegative===true))changes.push("マイナス在庫を"+(values.allowNegative?"許可":"禁止"));
   if(values.gridWidth!==(state.gridWidth||8)||JSON.stringify(values.grid)!==JSON.stringify(state.grid??null))changes.push("グリッド図面を変更");
@@ -2239,9 +2543,10 @@ function importPlan(text) {
     const reading=get("よみがな") || old?.reading || "";
     if (reading.length>160) invalid("よみがなは160文字以内で入力してください。");
     const changes={qty,minimum:threshold,guide,warning,access,reading};
-    if (!old) {next.rows.push({...position,...changes,createdAt:new Date().toISOString()});added++;}
+    // CSVは棚卸し時点の残数。入庫日の根拠にならないため新規行は判定保留とします。
+    if (!old) {next.rows.push({...position,...changes,itemId:crypto.randomUUID()});added++;}
     else if ((old.reading||"")!==reading || old.qty!==qty || (old.minimum??1)!==threshold || (old.guide||"")!==guide || (old.warning||"")!==warning || accessOf(old)!==access) {
-      Object.assign(old,changes);
+      Object.assign(old,changes);if(old.qty>=0)delete old.issue;
       updated++;
     }
   });
@@ -2459,12 +2764,13 @@ function finishPicking(items) {
       return notice(item.name+"の在庫が不足しています。リストを確認してください。");
     if (!confirmShipment(row)||!confirmBalance(row,row.qty-item.count)) return;
     const before=row.qty;
-    row.qty-=item.count;
+    row.qty-=item.count;moved(row,-item.count);
     details.push(place(row)+"の"+item.name+"を"+item.count+"個ピッキング出庫（"+before+" → "+row.qty+"個）［"+item.ticket+"］");
   }
   const tickets=new Set(items.map(item=>item.ticket));
   next.pickingLists[session.name]=ownList(next).filter(item=>!tickets.has(item.ticket));
-  save(next,details.join("\n"),()=>notice(items.length+"件の出庫を完了しました。"));
+  const nextStart=lastVisits.get(items.at(-1).shelf)??walkFrom;
+  save(next,details.join("\n"),()=>{walkFrom=picks.length?nextStart:null;drawRoute();notice(items.length+"件の出庫を完了しました。");});
 }
 // 完了チェックは検品の印です。数量変更時には以前の確認を無効にします。
 const checkedPicks=new Set();
@@ -2475,9 +2781,10 @@ function checkProgress(){
   el("finishAll").textContent="一括出庫を完了（"+count+" / "+picks.length+"）";
 }
 function drawCart() {
-  el("pickCount").textContent=picks.length;
+  el("pickCount").textContent=picks.length;withIcon(el("dockPick"),"cart","作業表"+(picks.length?" "+picks.length:""));
   el("cart").hidden=false;
   el("finishAll").hidden=!picks.length;
+  if(!picks.length)walkFrom=null;
   const total=picks.reduce((n,item)=>n+item.count,0);
   el("cartBar").textContent=picks.length ? picks.length+"件 ／ 合計 "+total+"個" : "検索・出庫の「ピッキングリストに追加」で商品を選択してください。";
   const list=el("cartList");
@@ -2495,7 +2802,11 @@ function drawCart() {
     if(row&&state.allowNegative&&row.qty<item.count)title.append(node("small","出庫後 "+(row.qty-item.count)+"個","caution"));
     if(check.disabled){checkedPicks.delete(key);title.append(node("small","数量不足"));}
     check.checked=checkedPicks.has(key);line.classList.toggle("checked",check.checked);
-    check.onchange=()=>{if(check.checked)checkedPicks.add(key);else checkedPicks.delete(key);line.classList.toggle("checked",check.checked);checkProgress();};
+    check.onchange=()=>{
+      if(check.checked){checkedPicks.add(key);walkFrom=lastVisits.get(item.shelf)??walkFrom;}
+      else{checkedPicks.delete(key);walkFrom=null;}
+      line.classList.toggle("checked",check.checked);checkProgress();drawRoute();
+    };
     const done=node("button","この行を出庫","edit"),remove=node("button","リストから外す","minor");
     done.disabled=check.disabled;
     done.onclick=()=>{if(confirm(item.name+"を"+item.count+"個出庫しますか？"))finishPicking([item]);};
@@ -2542,7 +2853,7 @@ function warehouseReport(rows,history,staff,now=Date.now()) {
       if(!Number.isFinite(t))product.unknown=true;
       else product.created=Math.min(product.created??t,t);
     }
-    if (row.qty<=(row.minimum??1)) low++;
+    if (row.qty>=0&&row.qty<=(row.minimum??1)) low++;
   }
   // 既存アプリが生成する「棚（段）の商品をN個出庫（変更前 → 変更後）」に一致する記録だけを採用。
   // 商品名や設定内容に単に「出庫」という語が現れただけの操作は数えません。
@@ -2576,53 +2887,91 @@ function warehouseReport(rows,history,staff,now=Date.now()) {
   return {total:products.size,low,idle,rank:[...outgoing].sort((a,b)=>b[1]-a[1]||byName(a[0],b[0])).slice(0,5),
     staff:[...people.values()].sort((a,b)=>b.total-a.total||byName(a.name,b.name))};
 }
+// 1つの保管場所を1行として判定。入荷直後・要発注・保留品は一括依頼から外します。
+function classify(r,now=Date.now()){
+  const day=86400000,age=t=>t?Math.floor((now-new Date(t).getTime())/day):NaN;
+  const f=r.flow,days=age(f?.lastOut||r.createdAt),recent=age(f?.lastIn||r.createdAt);
+  const fresh=state.freshDays??7,limit=state.idleDays||30;
+  let group="判定保留";
+  if(r.qty<0)group="在庫差異";
+  else if(!r.qty)group="在庫切れ";
+  else if(Number.isFinite(days)&&days>=0&&(recent>=0||(!f?.lastIn&&!r.createdAt&&f?.lastOut))){
+    if(recent>=0&&recent<=fresh)group="新規入庫";
+    else if(f?.lastOut)group=days>=limit?"出庫停滞":"通常在庫";
+    else if(f?.complete)group=days>=limit?"長期未出庫":"未出庫・経過観察";
+  }
+  const idle=["出庫停滞","長期未出庫"].includes(group);
+  const free=Math.max(0,r.qty-(r.minimum??1));
+  const eligible=idle&&recent>=limit&&free>0&&r.access!=="hold"&&!(r.tags||[]).some(t=>["保留","検品待ち","破損"].includes(t));
+  return {r,group,idle,days,recent,eligible,free};
+}
 function renderAnalytics() {
   const report=warehouseReport(state.rows,events,state.staff.map(m=>m.name));
-  el("itemTotal").textContent=state.rows.reduce((sum,row)=>sum+row.qty,0).toLocaleString("ja-JP")+"個";
-  el("itemKinds").textContent="登録商品 "+report.total+"種類";
+  el("itemTotal").textContent=state.rows.reduce((sum,row)=>sum+Math.max(0,row.qty),0).toLocaleString("ja-JP")+"個";
+  // マイナス行は他商品の現物数から引かず、照合すべき差異として別記します。
+  const deficit=state.rows.reduce((sum,r)=>sum+Math.max(0,-r.qty),0);
+  el("itemKinds").textContent="登録商品 "+report.total+"種類"+(deficit?" ／ 別途マイナス "+deficit+"個":"");
+  const review=state.rows.map(r=>classify(r));
   const stocked=state.rows.filter(row=>row.qty>0);
   const used=new Set(stocked.map(row=>JSON.stringify([row.shelf,row.level]))).size;
   const names=new Set(stocked.map(row=>row.name)).size;
-  el("meters").replaceChildren();
+  el("metricBars").replaceChildren();
   function meter(title,numerator,denominator,explanation) {
     const percent=denominator ? Math.round(numerator/denominator*100) : 0;
     const card=node("div","","meter-card"), track=node("div","","meter-track"),fill=node("div","");
     fill.style.width=percent+"%";
     track.append(fill);
     card.append(node("strong",title+"　"+(denominator?percent+"%":"集計対象なし")),track,node("small",explanation+"（"+numerator+" / "+denominator+"）"));
-    el("meters").append(card);
+    el("metricBars").append(card);
   }
   meter("保管効率の目安",used,state.shelves.length*state.levels.length,"在庫のある棚・段の割合");
-  meter("回転率の目安",names-report.idle.length,names,"在庫のある商品で直近30日中に出庫した種類の割合");
+  const period=state.idleDays||30;
+  meter("出庫実績のある在庫",stocked.filter(r=>r.flow?.lastOut&&Date.now()-Date.parse(r.flow.lastOut)<period*86400000).length,stocked.length,"直近"+period+"日で出庫を記録した保管行の割合");
   el("lowTotal").textContent=report.low+"件";
-  el("idleTotal").textContent=report.idle.filter(p=>p.days>=30).length+"種";
+  el("idleTotal").textContent=review.filter(x=>x.idle).length+"件";el("idleTotal").nextElementSibling.textContent=period+"日以上・保管場所別";
   const date=value=>new Date(value).toLocaleDateString("ja-JP");
-  el("analysisScope").textContent="集計対象：現在庫と取得済みの最新"+events.length+"件の操作履歴"+
+  el("analysisScope").textContent="ランキング・作業実績は最新"+events.length+"件の操作履歴"+
     (events.length?"（"+date(events.at(-1).moment)+" ～ "+date(events[0].moment)+"）":"")+"。取得範囲より前の出庫は判定できません。";
   const ranking=el("ranking");
   ranking.replaceChildren(...report.rank.map(([name,count])=>node("li",name+"　"+count+"回")));
   if (!report.rank.length) ranking.textContent="集計対象の出庫記録はありません。";
-  el("idleList").replaceChildren();
-  const idleList=el("idleList");
-  for(const [heading,items] of [
-    ["① 出庫停滞（30日以上）",report.idle.filter(p=>p.last!==null)],
-    ["② 新規入庫後・未出庫",report.idle.filter(p=>p.last===null)]
-  ]){
-    idleList.append(node("h4",heading+"　"+items.length+"種"));
-    if(!items.length)idleList.append(node("small","該当なし","scope"));
-    for(const product of items.sort((a,b)=>(b.days??-1)-(a.days??-1))){
-
-    const line=node("div","","report-row"), summary=node("div","");
-    summary.append(node("strong",product.name+"　"+product.qty+"個"),node("small",product.last!==null?"最終出庫から "+product.days+"日経過 ／ 最終出庫日 "+date(product.last):product.created==null?"入庫日不明（過去データ）":"入庫から "+product.days+"日経過 ／ 入庫日 "+date(product.created)));
-    const create=withIcon(node("button","","edit"),"cash","現金化データ作成");
-    create.onclick=()=>openCash([product]);
-    withIcon(create,"cash","販売代行・法人査定を依頼");
-    line.append(summary,create);
-    el("idleList").append(line);
+  const box=el("idleList"),button=el("cashAll"),selected=new Map();box.replaceChildren();
+  function syncSelection(){
+    button.disabled=!selected.size;
+    withIcon(button,"cash","選択した "+selected.size+"件を査定依頼");
   }
+  for(const group of ["出庫停滞","長期未出庫","新規入庫","未出庫・経過観察","判定保留","通常在庫","在庫差異","在庫切れ"]){
+    const entries=review.filter(x=>x.group===group).sort((a,b)=>b.days-a.days);
+    if(!entries.length)continue;
+    const section=node("details","");section.open=entries[0].idle||group==="判定保留";
+    section.append(node("summary",group+"　"+entries.length+"件"));box.append(section);
+    for(const {r,days,eligible,free,idle} of entries){
+      const line=node("div","","report-row"),body=node("div","");
+      body.append(node("strong",r.name+" ／ "+place(r)+"　"+r.qty+"個"));
+      const f=r.flow;
+      body.append(node("small",r.createdAt?"初回入庫 "+date(r.createdAt):"入庫日不明（過去データ）"));
+      if(f?.lastIn)body.append(node("small","最終入庫 "+date(f.lastIn)));
+      body.append(node("small",f?.lastOut?"最終出庫 "+date(f.lastOut)+" ／ "+days+"日経過":f?.complete?"初回入庫から "+days+"日経過・未出庫":"過去の出庫状況は不明"));
+      line.append(body);
+      if(eligible&&admin()&&accessMode==="warehouse"){
+        const label=node("label",""),check=node("input",""),qty=node("input","");
+        check.type="checkbox";qty.type="number";qty.min=1;qty.max=free;qty.value=free;
+        qty.setAttribute("aria-label","依頼数（最大"+free+"個）");
+        label.append(check,"依頼数",qty,"個");
+        const update=()=>{
+          selected.delete(r);
+          const valid=qty.valueAsNumber>0&&qty.validity.valid;
+          if(check.checked&&valid)selected.set(r,{name:r.name+" ／ "+place(r),qty:qty.valueAsNumber});
+          syncSelection();
+        };
+        check.onchange=qty.oninput=update;
+        line.append(label);
+      }else if(idle)body.append(node("small","最近の追加入庫・発注点・保留状態などを確認してください。"));
+      section.append(line);
+    }
   }
-  el("cashAll").disabled=!report.idle.length;
-  el("cashAll").onclick=()=>openCash(report.idle);
+  syncSelection();
+  button.onclick=()=>{if(selected.size)openCash([...selected.values()]);};
   el("staffReport").replaceChildren();
   for (const worker of report.staff) {
     const tr=node("tr","");
@@ -2657,6 +3006,8 @@ function updateCashPreview() {
 function openCash(products) {
   if(!admin()||accessMode!=="warehouse")return;
   cashProducts=products;
+  el("sendCash").disabled=!!trial;
+  withIcon(el("sendCash"),"mail",trial?"体験版では送信できません":"運営事務局へ直接送信する");
   el("cashRequest").reset();
   // 合言葉が自動生成の本文に混ざらないよう、登録名がない場合は会社名を手入力。
   el("cashCompany").value=roomLabel===secret?"":roomLabel;
@@ -2697,7 +3048,7 @@ el("cashDialog").oncancel=e=>{if(submitting)e.preventDefault();};
 el("copyReceipt").onclick=()=>copyCash(el("mailDraft"));
 el("cashRequest").onsubmit=async event=>{
   event.preventDefault();
-  if(!admin()||accessMode!=="warehouse"||submitting||!validSender())return;
+  if(trial||!admin()||accessMode!=="warehouse"||submitting||!validSender())return;
   const gen=generation,form=el("cashRequest"),msg=el("copyResult"),body=cashMessage().full;
   if(body.length>100000){msg.textContent="依頼内容が長すぎます。商品を分けてください。";return;}
   submitting=true;form.inert=true;el("cashClose").disabled=true;msg.textContent="送信中…";
@@ -2736,7 +3087,7 @@ function parseFloor(text){
   const rows=parseCsv(text),width=rows.reduce((w,row)=>Math.max(w,row.length),0);
   if(!width||width>24||rows.length>40)throw Error("1〜24列、1〜40行で作成してください。");
   const grid=[],seen=new Set(),shelves=new Map(state.shelves.map(s=>[s.name,s.id]));
-  const codes=new Map([["","_"],["通路","."],["入口","@"],["出入口","@"],["壁","#"],["障害物","#"]]);
+  const codes=new Map([["","_"],["通路","."],["入口","@"],["出入口","@"],["出荷場","!"],["出口","!"],["壁","#"],["障害物","#"]]);
   for(const [i,row] of rows.entries())for(let j=0;j<width;j++){
     const text=(row[j]||"").trim().replace(/^'(?=[=+@-])/,"");
     const pos=(i+1)+"行 "+(j+1)+"列：";
@@ -2745,6 +3096,7 @@ function parseFloor(text){
     if(seen.has(text))throw Error(pos+"棚「"+text+"」が重複しています。");
     seen.add(text);grid.push("s:"+shelves.get(text));
   }
+  if(grid.filter(x=>x==="!").length>1)throw Error("出荷場は最大1か所です。");
   if(grid.filter(x=>x==="@").length!==1)throw Error("入口は1か所だけ指定してください。");
   return {grid,gridWidth:width};
 }
@@ -2763,35 +3115,108 @@ el("floorLoad").onclick=async()=>{
     try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{text=new TextDecoder("shift_jis",{fatal:true}).decode(bytes);}
     const layout=parseFloor(text);
     if(base.values.grid&&!confirm("現在の図面の下書きをCSVで置き換えますか？"))return;
-    Object.assign(base.values,layout);
+    if(base.values.grid)rememberGrid();Object.assign(base.values,layout);
     editGrid();msg.textContent=layout.gridWidth+"列 × "+layout.grid.length/layout.gridWidth+"行を読み込みました。図面を確認して「設定を保存」を押してください。";
   }catch(e){msg.textContent=e.message;}
 };
 function makeTile(value,editable){
   const shelf=value.startsWith("s:");
-  const title=shelf?labelOf("shelves",value.slice(2)):({"@":"入口","#":"壁",".":""})[value];
+  const title=shelf?labelOf("shelves",value.slice(2)):({"@":"入口","!":"出口","#":"壁",".":""})[value];
   const cell=node(editable?"button":"div",title,"tile "+(shelf?"rackCell":value==="@"?"door":value==="#"?"barrier":"road"));
   if(editable)cell.type="button";
+  if(value==="!")cell.classList.add("exit");
   if(value==="_")cell.classList.add("blank");
   if(value==="."||value==="_")withIcon(cell,"plus","");
   cell.title=value==="_"?"未配置":title||"通路";cell.setAttribute("aria-label",cell.title);
   return cell;
 }
+// 編集履歴は保存前の図面だけを対象とします。棚や在庫の追加を取り消すことはありません。
+function rememberGrid(){
+  draft.past??=[];draft.past.push({grid:draft.values.grid.slice(),gridWidth:draft.values.gridWidth});
+  if(draft.past.length>25)draft.past.shift();
+  draft.anchor=null;
+}
+el("undoGrid").onclick=()=>{if(draft.past?.length){Object.assign(draft.values,draft.past.pop());draft.anchor=null;editGrid();}};
+for(const [id,n] of [["zoomLess",-10],["zoomMore",10]])el(id).onclick=()=>{draft.zoom=Math.max(22,Math.min(100,(draft.zoom||36)+n));editGrid();};
+el("resize").onclick=()=>{
+  const v=draft.values,w=el("gw").valueAsNumber,h=el("gh").valueAsNumber;
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<2||w>24||h<2||h>40)return notice("横2〜24マス、縦2〜40マスで指定してください。");
+  if((w<v.gridWidth||h<v.grid.length/v.gridWidth)&&!confirm("範囲外の配置を外しますか？"))return;
+  const g=Array.from({length:w*h},(_,i)=>i%w<v.gridWidth?v.grid[Math.floor(i/w)*v.gridWidth+i%w]??".":".");
+  if(!g.includes("@")){const index=g.indexOf(".");if(index<0)return notice("入口用に通路を残してください。");g[index]="@";}
+  rememberGrid();v.grid=g;v.gridWidth=w;editGrid();
+};
+for(const name of ["autoEdge","autoRows"])el(name).onclick=()=>{
+  const v=draft.values,w=v.gridWidth,h=v.grid.length/w;
+  if(w<4||h<4)return notice("縦横とも4マス以上必要です。");
+  if(!confirm("現在の図面の下書きを置き換えますか？"))return;
+  rememberGrid();v.grid.fill(".");let k=0;
+  for(let i=0;i<v.grid.length- w;i++){
+    const x=i%w,y=Math.floor(i/w);
+    if((name==="autoRows"?y%2===0&&x>0&&x<w-1:x===0||x===w-1)&&state.shelves[k])v.grid[i]="s:"+state.shelves[k++].id;
+  }
+  v.grid[v.grid.length-w]="@";v.grid[v.grid.length-1]="!";editGrid();
+};
+function paintCells(indices,put){
+  const v=draft.values,g=v.grid;
+  if(indices.some(i=>i<0||i>=g.length))return;
+  if(put==="@"||put==="!")indices=[indices.at(-1)];
+  if(indices.includes(g.indexOf("@"))&&put!=="@")return notice("先に入口を別のマスへ移動してください。");
+  rememberGrid();
+  if(put==="@"||put==="!"||put.startsWith("s:"))v.grid=g.map(x=>x===put?".":x);
+  for(const i of indices)v.grid[i]=put;
+  editGrid();
+}
+function brushValue(){return el("brush").value==="s"?"s:"+el("brushShelf").value:el("brush").value;}
+function applyPaint(i,cell){
+  const mode=el("paintMode").value,v=draft.values,w=v.gridWidth,a=draft.anchor;
+  if(mode==="tap")return paintCells([i],brushValue());
+  if(a==null){
+    if(mode==="copy"&&!v.grid[i].startsWith("s:"))return notice("複製する棚を選んでください。");
+    draft.anchor=i;cell.classList.add("chosen");return;
+  }
+  draft.anchor=null;
+  if(mode==="copy"){
+    const dest="s:"+el("brushShelf").value;
+    if(v.grid[a]===dest){editGrid();return notice("棚番号に別の棚を選択してください。");}
+    const ids=v.grid.map((x,j)=>x===v.grid[a]?j:-1).filter(j=>j>=0);
+    if(ids.some(j=>j%w+i%w-a%w<0||j%w+i%w-a%w>=w||![".","_"].includes(v.grid[j+i-a]))){editGrid();return notice("複製先の空きスペースを確認してください。");}
+    return paintCells(ids.map(j=>j+i-a),dest);
+  }
+  const ids=[];
+  for(let y=Math.floor(Math.min(i,a)/w);y<=Math.floor(Math.max(i,a)/w);y++)
+    for(let x=Math.min(i%w,a%w);x<=Math.max(i%w,a%w);x++)ids.push(y*w+x);
+  paintCells(ids,brushValue());
+}
+el("paintMode").onchange=()=>{draft.anchor=null;editGrid();};
+const board=el("gridDraft");
+board.onpointerdown=e=>{
+  if(el("paintMode").value!=="draw"||!draft||accessMode!=="warehouse")return;
+  const hit=e.target.closest(".tile");if(!hit)return;
+  e.preventDefault();board.setPointerCapture(e.pointerId);
+  const visited=new Set(),mark=cell=>{visited.add(Number(cell.dataset.index));cell.classList.add("chosen");};
+  mark(hit);
+  board.onpointermove=event=>{
+    const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest("#gridDraft .tile");
+    if(cell)mark(cell);
+  };
+  board.onpointerup=()=>{board.onpointermove=null;paintCells([...visited],brushValue());};
+  board.onpointercancel=()=>{board.onpointermove=null;editGrid();};
+};
 function editGrid(){
   const v=draft.values;
   el("baseEditor").hidden=!!v.image;
   el("gridOn").checked=!!v.grid;el("gridPanel").hidden=!v.grid;el("oldRoute").hidden=!!v.grid&&!v.image;
   if(!v.grid)return;
   choices("brushShelf","shelves");
-  const sheet=el("gridDraft");sheet.replaceChildren();sheet.style.setProperty("--cols",v.gridWidth);
+  const sheet=el("gridDraft");sheet.replaceChildren();
+  el("gw").value=v.gridWidth;el("gh").value=v.grid.length/v.gridWidth;
+  el("undoGrid").disabled=!draft.past?.length;
+  sheet.classList.toggle("painting",el("paintMode").value==="draw");sheet.style.minWidth=(draft.zoom||36)*v.gridWidth+"px";sheet.style.setProperty("--cols",v.gridWidth);
   v.grid.forEach((value,i)=>{
     const cell=makeTile(value,true);
-    cell.onclick=()=>{
-      const tool=el("brush").value,put=tool==="s"?"s:"+el("brushShelf").value:tool;
-      if(value==="@" && put!=="@")return notice("先に別のマスに出入口を配置してください。");
-      if(put==="@"||put.startsWith("s:"))v.grid=v.grid.map(x=>x===put?".":x);
-      v.grid[i]=put;editGrid();
-    };
+    cell.dataset.index=i;
+    cell.onclick=()=>{if(el("paintMode").value!=="draw")applyPaint(i,cell);};
     sheet.append(cell);
   });
   const missing=state.shelves.filter(s=>!v.grid.includes("s:"+s.id));
@@ -2820,11 +3245,13 @@ el("lessRows").onclick=()=>{
 function displayGrid(map,unplaced){
   const buttons=new Map([...map.querySelectorAll("[data-shelf-id]")].map(b=>[b.dataset.shelfId,b]));
   map.replaceChildren();map.classList.add("floor");map.style.setProperty("--cols",state.gridWidth||8);
+  const seenCells=new Map();
   for(const value of state.grid){
-    const id=value.slice(2),b=buttons.get(id);
+    const id=value.slice(2),source=buttons.get(id)||seenCells.get(id),b=buttons.has(id)?source:source?.cloneNode(true);
+    if(b&&b!==source)b.onclick=source.onclick;
     if(value.startsWith("s:")&&b){
       b.classList.add("tile");b.textContent=labelOf("shelves",id);b.title=b.textContent;
-      map.append(b);buttons.delete(id);
+      map.append(b);seenCells.set(id,b);buttons.delete(id);
     }else map.append(makeTile(value.startsWith("s:")?"#":value,false));
   }
   if(buttons.size)unplaced.append(node("small","未配置の棚"),...buttons.values());
@@ -2833,22 +3260,32 @@ function displayGrid(map,unplaced){
 // 10棚までは現在地と訪問済みの組合せごとに探索し、全棚を回る最短経路を復元します。
 // 11棚以上はメモリ消費を抑えるため、到達距離が最短の棚へ順次進みます。
 function walkGrid(g,targets,columns=8){
-  const start=g.indexOf("@"),n=g.length,adjacent=i=>[i-columns,i+columns,i%columns?i-1:-1,i%columns<columns-1?i+1:-1].filter(j=>j>=0&&j<n);
-  const paths=Array.from(g,(_,i)=>adjacent(i).filter(j=>g[j]==="."||g[j]==="@"));
+  const start=walkFrom??g.indexOf("@"),goal=g.indexOf("!"),n=g.length,adjacent=i=>[i-columns,i+columns,i%columns?i-1:-1,i%columns<columns-1?i+1:-1].filter(j=>j>=0&&j<n);
+  const paths=Array.from(g,(_,i)=>adjacent(i).filter(j=>g[j]==="."||g[j]==="@"||g[j]==="!"));
   const reachable=new Set([start]);for(const i of reachable)for(const j of paths[i])reachable.add(j);
-  const wanted=targets.filter(id=>g.includes("s:"+id)&&paths[g.indexOf("s:"+id)].some(j=>reachable.has(j)));
-  const stops=Array.from(g,(_,i)=>adjacent(i).filter(j=>g[j].startsWith("s:")).map(j=>g[j].slice(2)).filter(id=>wanted.includes(id)));
+  // 棚の上を歩かず、指定された取り出し側に隣接する通路からのみ作業可能とします。
+  const sides=new Map(state.shelves.map(s=>[s.id,s.side||0]));
+  const stops=Array.from(g,(_,i)=>adjacent(i).filter(j=>{
+    if(!g[j].startsWith("s:"))return false;
+    const id=g[j].slice(2),side=sides.get(id);
+    return targets.includes(id)&&(!side||i-j===[0,-columns,columns,-1,1][side]);
+  }).map(j=>g[j].slice(2)));
+  const available=new Set([...reachable].flatMap(i=>stops[i]));
+  const wanted=targets.filter(id=>available.has(id)),finish=goal>=0&&reachable.has(goal);
+  const visits=new Map();
   const route=[],trace=[start],exact=wanted.length<=10;
-  while(route.length<wanted.length){
+  // 出荷場があるときは、全棚を訪問したうえでそこに着くまでを最短化します。
+  while(route.length<wanted.length || (finish && trace.at(-1)!==goal)){
+    const finalLeg=route.length===wanted.length;
     const count=exact?2**wanted.length:2;
-    const mask=stops.map(ids=>exact?ids.reduce((m,id)=>m|(1<<wanted.indexOf(id)),0):Number(ids.some(id=>!route.includes(id))));
+    const mask=stops.map(ids=>exact?ids.filter(id=>available.has(id)).reduce((m,id)=>m|(1<<wanted.indexOf(id)),0):Number(finalLeg||ids.some(id=>!route.includes(id))));
     const prev=new Int32Array(n*count).fill(-1),queue=new Int32Array(n*count);
     const first=trace.at(-1),initial=first+mask[first]*n;
     queue[0]=initial;prev[initial]=initial;
     let end=-1,tail=1;
     for(let h=0;h<tail;h++){
       const key=queue[h],i=key%n,bits=Math.floor(key/n);
-      if(bits===count-1){end=key;break;}
+      if(bits===count-1&&(!finish||(!exact&&!finalLeg)||i===goal)){end=key;break;}
       for(const j of paths[i]){
         const next=j+n*(bits|mask[j]);
         if(prev[next]===-1){prev[next]=key;queue[tail++]=next;}
@@ -2858,17 +3295,23 @@ function walkGrid(g,targets,columns=8){
     const part=[];
     for(let k=end;k!==initial;k=prev[k])part.push(k%n);
     trace.push(...part.reverse());
-    for(const i of [first,...part])for(const id of stops[i])if(!route.includes(id))route.push(id);
+    for(const i of [first,...part])for(const id of stops[i])if(!route.includes(id)){route.push(id);visits.set(id,i);}
   }
-  return {trace,route,exact};
+  return {trace,route,exact,visits,finish};
 }
+let lastVisits=new Map();
+el("lines").onchange=drawRoute;
+el("restartWalk").onclick=()=>{walkFrom=null;drawRoute();};
 function gridRoute(map,info){
-  const targets=[...new Set(picks.map(p=>p.shelf))],g=state.grid;
-  const {trace,route,exact}=walkGrid(g,targets,state.gridWidth||8);
-  stopNumbers=new Map(route.map((id,i)=>[id,i+1]));drawCart();
+  const g=state.grid,key=JSON.stringify([state.gridWidth,g]);
+  if(key!==walkKey){walkKey=key;walkFrom=null;}
+  if(!g.includes("@")){info.hidden=false;info.textContent="図面に入口を設定してください。";stopNumbers.clear();lastVisits.clear();drawCart();return;}
+  const targets=[...new Set(picks.filter(p=>!checkedPicks.has(pickKey(p))).map(p=>p.shelf))];
+  const {trace,route,exact,visits,finish}=walkGrid(g,targets,state.gridWidth||8);
+  lastVisits=visits;stopNumbers=new Map(route.map((id,i)=>[id,i+1]));drawCart();
   const missed=targets.filter(id=>!route.includes(id)).map(id=>labelOf("shelves",id));
   info.hidden=false;
-  info.textContent=(exact?"最短経路":"最寄り順")+" ／ "+(trace.length-1)+"マス　出入口 "+route.map((id,i)=>"→ "+(i+1)+". "+labelOf("shelves",id)).join(" ")+(missed.length?"　未配置・到達不可："+missed.join("、"):"");
+  info.textContent=(exact?"最短":"最寄り順")+" · 約"+Number(((trace.length-1)*(state.meters||1)).toFixed(1))+"m　"+(walkFrom==null?"入口":"直前の棚")+route.map((id,i)=>" → "+(i+1)+". "+labelOf("shelves",id)).join("")+(finish?" → 出荷場":g.includes("!")?" ／ 出荷場に到達できません":"")+(missed.length?"　未配置・到達不可："+missed.join("、"):"");
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("class","route-overlay");svg.setAttribute("aria-hidden","true");
   const xy=i=>{const c=map.children[i];return [c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2];};
@@ -2877,7 +3320,7 @@ function gridRoute(map,info){
     for(const [k,v] of Object.entries(attrs))element.setAttribute(k,v);
     svg.append(element);return element;
   }
-  // 歩数と順序の算出にだけ経路を使い、図面には番号だけを重ねます。
+  if(el("lines").checked&&trace.length>1)shape("polyline",{points:trace.map(xy).join(" "),fill:"none",stroke:"#2563eb","stroke-width":3,"stroke-dasharray":"5 4"});
   route.forEach((id,i)=>{
     const k=g.indexOf("s:"+id),[cx,cy]=xy(k),x=cx+map.children[k].offsetWidth/2-8,y=cy-map.children[k].offsetHeight/2+8;
     shape("circle",{cx:x,cy:y,r:8,fill:"#fde047",stroke:"#18181b"});
@@ -2888,7 +3331,7 @@ function gridRoute(map,info){
 function drawRoute() {
   const map=el("map"), info=el("routeInfo");
   map.querySelector(".route-overlay")?.remove();
-  info.hidden=true;
+  info.hidden=true;el("walking").hidden=!state?.grid||!!state?.image||!picks.length||el("pickingPage").hidden;
   if (!state || el("pickingPage").hidden || !picks.length || !map.offsetWidth) return;
   if(!state.image && state.grid)return gridRoute(map,info);
   const sheet=state.image ? map.querySelector(".plan") : map;
@@ -2909,7 +3352,7 @@ function drawRoute() {
     }
   }
   // 同じ棚の複数商品は1回の訪問にまとめます。未配置の棚には架空の位置を割り当てません。
-  const targets=[...new Set(picks.map(item=>item.shelf))];
+  const targets=[...new Set(picks.filter(p=>!checkedPicks.has(pickKey(p))).map(item=>item.shelf))];
   // 写真には壁データがないため、元画像の縦横比を反映した出入口との距離で並べます。
   // 標準の簡易図面では中央通路経由の縦横の距離を使います。
   const aisle=map.querySelector(".aisle"),mid=aisle?aisle.offsetTop+aisle.offsetHeight/2:0;
@@ -2972,8 +3415,8 @@ function readBackup(value){
   if(!coordinate(d.routeOrigin)||!Array.isArray(d.waypoints)||!d.waypoints.every(coordinate)||!d.pins||typeof d.pins!=="object"||!Object.values(d.pins).every(coordinate))invalid();
   if(d.rows.some(r=>["reading","warning","guide"].some(k=>r[k]!=null && typeof r[k]!=="string")))invalid();
   if(d.image && !/^data:image\/(jpeg|png|webp);base64,/.test(d.image))invalid();
-  if(d.grid!=null && (!Array.isArray(d.grid)||!Number.isInteger(d.gridWidth??8)||(d.gridWidth??8)<1||(d.gridWidth??8)>24||d.grid.length%(d.gridWidth??8)||d.grid.length>40*(d.gridWidth??8)||d.grid.filter(x=>x==="@").length!==1||d.grid.some(x=>![".","#","@","_"].includes(x)&&!(x.startsWith("s:")&&racks.has(x.slice(2))))))invalid();
-  if(d.grid && new Set(d.grid.filter(v=>v.startsWith("s:"))).size!==d.grid.filter(v=>v.startsWith("s:")).length)invalid();
+  if(d.grid!=null && (!Array.isArray(d.grid)||!Number.isInteger(d.gridWidth??8)||(d.gridWidth??8)<1||(d.gridWidth??8)>24||d.grid.length%(d.gridWidth??8)||d.grid.length>40*(d.gridWidth??8)||d.grid.filter(x=>x==="@").length!==1||d.grid.some(x=>![".","#","@","_","!"].includes(x)&&!(x.startsWith("s:")&&racks.has(x.slice(2))))))invalid();
+  if(d.grid&&d.grid.filter(x=>x==="!").length>1)invalid();
   if(!Array.isArray(d.manuals)||!Array.isArray(d.feedbacks)||d.manuals.some(m=>![m.title,m.category,m.body].every(validName))||d.feedbacks.some(m=>!validName(m.body)))invalid();
   for(const list of Object.values(d.pickingLists))if(list.some(r=>!Number.isSafeInteger(r.count)||r.count<1||!validName(r.ticket)||!d.rows.some(x=>same(x,r))))invalid();
   return d;
@@ -3050,7 +3493,7 @@ async function loadEvents(before=null){
   }catch(e){if(current())msg.textContent=e.message;}
 }
 function resetKnowledge() {
-  el("floorFile").value="";el("floorMsg").textContent="";el("restoreFile").value="";checkedPicks.clear();editingManual=null;el("addStaff").reset();
+  walkFrom=null;walkKey="";el("newTags").replaceChildren();el("floorFile").value="";el("floorMsg").textContent="";el("restoreFile").value="";checkedPicks.clear();editingManual=null;el("addStaff").reset();
   manualFilter="";
   el("pathPanel").hidden=true;
   rackDraft=null;
@@ -3189,6 +3632,7 @@ el("ideaForm").onsubmit=event=>{
   event.preventDefault();
   const message=reportMessage();
   if (!message) return;
+  if(trial)return el("ideaStatus").textContent="体験版では送信できません。";
   if(!admin()||accessMode!=="warehouse"||saving)return;
   const issue={id:crypto.randomUUID(),kind:el("ideaKind").value,body:message.body,status:"対応中",actor:session.name,role:session.role,at:new Date().toISOString()};
   save({...state,feedbacks:[issue,...state.feedbacks]},"運営に報告："+issue.kind,()=>{
@@ -3196,6 +3640,7 @@ el("ideaForm").onsubmit=event=>{
   });
 };
 el("legacyMail").onclick=()=>{
+  if(trial)return;
   const msg=reportMessage();
   if(msg)window.location.href="mailto:"+BUSINESS_EMAIL+"?subject="+encodeURIComponent(msg.subject)+"&body="+encodeURIComponent(msg.body);
 };
